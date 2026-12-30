@@ -4,23 +4,28 @@ The `build` branch adds a reproducible build pipeline on top of the master
 snapshot. It is intended for experimentation, not as a canonical history of
 the sources.
 
+The 4.05 and 4.99 lines live in separate source directories. Point releases
+of 4.99 share one history under `versions/4.99/`. For the last 4.99.09 build
+with its original scripts, use `git worktree add --detach ../vc-49909 v4.99.09-build`.
+Initialize the submodules in that worktree before building.
+
 What's added beyond master:
 
 - `third_party/tasm` — submodule pointing at [zajo/TASM](https://github.com/zajo/TASM),
   providing TASM 4.1, TLINK 7.1, and Borland Make 4.0.
 - `third_party/jwasm` — vendored [JWasm](https://github.com/Baron-von-Riedesel/JWasm)
   binaries (Linux x86_64, macOS arm64) for an additive native build of the
-  4.99.09 `VC.COM` — no DOS/QEMU needed. TASM remains the canonical
+  4.99.10 `VC.COM` — no DOS/QEMU needed. TASM remains the canonical
   toolchain; see `third_party/jwasm/README.md` for provenance and the
   known encoding differences.
-- `versions/4.99.09/` — minimal compile fixes (DGROUP overflow,
+- `versions/4.99/` — minimal compile fixes (DGROUP overflow,
   duplicated `DS:` prefix, encoding-safe rewrite of CP866 string data).
 - `build.sh` — wrapper that boots MS-DOS 4.0 in QEMU
   (`floppy-minimal.img` from [ddanila/msdos release 0.1](https://github.com/ddanila/msdos/releases/tag/0.1))
   with TASM and the per-version source tree on a FAT16 data disk, and runs
   each version's `MAKE.BAT` to produce native artifacts.
 - `.github/workflows/build.yml` — CI matrix that runs the same build for
-  4.05 and 4.99.09 inside `ghcr.io/ddanila/msdos/ci` with KVM, uploading
+  4.05 and 4.99.10 inside `ghcr.io/ddanila/msdos/ci` with KVM, uploading
   `*.COM`/`*.EXE`/`*.OVL` as workflow artifacts.
 - `third_party/kvikdos`, `tests/`, top-level `Makefile`,
   `.github/workflows/e2e.yml` — end-to-end test pipeline. Two layers per
@@ -34,22 +39,28 @@ Local quick start:
 ```sh
 git clone --recurse-submodules -b build https://github.com/ddanila/vc
 cd vc
-./build.sh           # builds both versions; needs Docker
-./build.sh 4.99.09   # builds one
+./build.sh           # builds both versions
+./build.sh 4.99.10   # builds one
 ```
 
-Output lands in `build/<version>/`. The script docker-runs the same CI image
-used by GitHub Actions, so local and CI builds share an environment.
+Output lands in `build/<version>/`. The script uses local tools when available and otherwise runs the CI image in Docker.
 
 Testing the built artifacts:
 
 ```sh
 make test                  # both layers, both versions
 make test-kvikdos-4.05     # kvikdos suite per version
-make test-kvikdos-4.99.09
+make test-kvikdos-4.99.10
 make test-qemu-4.05        # QEMU smoke per version
-make test-qemu-4.99.09
+make test-qemu-4.99.10
 ```
 
 See `TESTING.md` for the current pass/fail state and the version-specific
 quirks the harness branches on.
+
+## Volkov Commander 4.99.10
+
+This port follows [Serge Vakulenko’s work](https://github.com/sergev/Volkov-Commander)
+in [issue #44](https://github.com/ddanila/vc/issues/44). Its source lives in
+`versions/4.99/`. Run `make vc-4.99.10` to assemble the program and overlay
+in `build/4.99.10/` with the bundled JWasm and check the 64 KiB segment limits.

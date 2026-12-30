@@ -1,7 +1,7 @@
 # JWasm (vendored binaries)
 
 Prebuilt [JWasm](https://github.com/Baron-von-Riedesel/JWasm) assembler
-binaries, used for the native (no DOS/QEMU) build of `versions/4.99.09/VC.ASM`
+binaries, used for the native (no DOS/QEMU) build of `versions/4.99/VC.ASM`
 — see the `jwasm` step in `build.sh`. TASM remains the canonical toolchain;
 the JWasm build is additive.
 

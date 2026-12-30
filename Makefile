@@ -3,7 +3,7 @@
 # The kvikdos suite is a set of C test binaries that link against the
 # kvikdos 8086 emulator (third_party/kvikdos), boot a VC.COM via the test
 # harness, push keystrokes, and read back the text screen. Tests are
-# selected per VC version: 4.99.09 ships without the editor, so the
+# selected per VC version: 4.99.10 starts without the editor, so the
 # editor-specific tests are excluded from its group.
 #
 # QEMU e2e runs the same VC.COM under real DOS in qemu-system-i386 and
@@ -12,16 +12,16 @@
 #
 # Usage:
 #   make test-kvikdos-4.05         # full suite against build/4.05/VC.COM
-#   make test-kvikdos-4.99.09      # editor tests excluded
+#   make test-kvikdos-4.99.10      # editor tests excluded
 #   make test-qemu-4.05            # smoke-test under real DOS
-#   make test-qemu-4.99.09
-#   make test-4.05 / test-4.99.09  # both suites, per version
+#   make test-qemu-4.99.10
+#   make test-4.05 / test-4.99.10  # both suites, per version
 #   make test                      # everything
 
 .PHONY: build-tests clean \
-        test test-4.05 test-4.99.09 \
-        test-kvikdos test-kvikdos-4.05 test-kvikdos-4.99.09 \
-        test-qemu-4.05 test-qemu-4.99.09
+        test test-4.05 test-4.99.10 \
+        test-kvikdos test-kvikdos-4.05 test-kvikdos-4.99.10 \
+        test-qemu-4.05 test-qemu-4.99.10
 
 KVIKDOS_DIR = third_party/kvikdos
 
@@ -37,14 +37,14 @@ TEST_GROUPS_BASE = \
     test_render_panel test_cmdline_edit \
     test_nav_edges test_recovery
 
-# Editor (F4) is not present in 4.99.09; these only run against 4.05.
+# Editor (F4) is not present in 4.99.10; these only run against 4.05.
 TEST_GROUPS_EDITOR = test_editor test_deep_editors test_gaps_editors
 
 # Selection/filter key routing and dialogs differ in the overlay-based 4.99
 # alpha. Keep the source-build behavior oracle with the 4.05 suite.
 TEST_GROUPS_BEHAVIOR_4_05 = test_select_filter
 
-# Exact source-build UI contract. 4.99.09 has a different implementation and
+# Exact source-build UI contract. 4.99.10 has a different implementation and
 # is deliberately not covered by the 4.05-specific character/attribute oracle.
 TEST_GROUPS_CONTRACT_4_05 = test_screen_contract test_viewer_contract \
                             test_selection_contract test_copy_contract \
@@ -56,13 +56,13 @@ TEST_GROUPS_CONTRACT_4_05 = test_screen_contract test_viewer_contract \
 TEST_GROUPS_4_05    = $(TEST_GROUPS_BASE) $(TEST_GROUPS_EDITOR) \
                       $(TEST_GROUPS_BEHAVIOR_4_05) \
                       $(TEST_GROUPS_CONTRACT_4_05)
-TEST_GROUPS_4_99_09 = $(TEST_GROUPS_BASE)
+TEST_GROUPS_4_99_10 = $(TEST_GROUPS_BASE)
 
 TEST_BINS_4_05    = $(addprefix tests/, $(TEST_GROUPS_4_05))
-TEST_BINS_4_99_09 = $(addprefix tests/, $(TEST_GROUPS_4_99_09))
+TEST_BINS_4_99_10 = $(addprefix tests/, $(TEST_GROUPS_4_99_10))
 
 # All test binaries (union — same C files, build once)
-TEST_BINS_ALL = $(addprefix tests/, $(sort $(TEST_GROUPS_4_05) $(TEST_GROUPS_4_99_09)))
+TEST_BINS_ALL = $(addprefix tests/, $(sort $(TEST_GROUPS_4_05) $(TEST_GROUPS_4_99_10)))
 
 KVIKDOS_CPU_DEPS = $(KVIKDOS_DIR)/cpu8086.c $(KVIKDOS_DIR)/cpu8086.h \
                    $(KVIKDOS_DIR)/cpu8086_xt.h $(KVIKDOS_DIR)/mini_kvm.h \
@@ -113,24 +113,26 @@ endef
 test-kvikdos-4.05: $(TEST_BINS_4_05)
 	$(call run_kvikdos,4.05,build/4.05/VC.COM,$(TEST_BINS_4_05),)
 
-test-kvikdos-4.99.09: $(TEST_BINS_4_99_09)
-	$(call run_kvikdos,4.99.09,build/4.99.09/VC.COM,$(TEST_BINS_4_99_09),build/4.99.09/VC.OVL)
+test-kvikdos-4.99.10: $(TEST_BINS_4_99_10)
+	$(call run_kvikdos,4.99.10,build/4.99.10/VC.COM,$(TEST_BINS_4_99_10),build/4.99.10/VC.OVL)
 
-test-kvikdos: test-kvikdos-4.05 test-kvikdos-4.99.09
+test-kvikdos: test-kvikdos-4.05 test-kvikdos-4.99.10
 
 # QEMU e2e: boots real DOS with the built VC.COM.
 test-qemu-4.05:
 	bash tests/test_volkov_e2e.sh 4.05
 
-test-qemu-4.99.09:
-	bash tests/test_volkov_e2e.sh 4.99.09
+test-qemu-4.99.10:
+	bash tests/test_volkov_e2e.sh 4.99.10
 
 # Combined per-version targets and the catch-all.
 test-4.05: test-kvikdos-4.05 test-qemu-4.05
-test-4.99.09: test-kvikdos-4.99.09 test-qemu-4.99.09
-test: test-4.05 test-4.99.09
+test-4.99.10: test-kvikdos-4.99.10 test-qemu-4.99.10
+test: test-4.05 test-4.99.10
 
 clean:
 	rm -f $(TEST_BINS_ALL) test_harness.o cpu8086.o
 	rm -f tests/test_*.o
 	rm -f coverage_*.bin coverage.bin
+
+include tools/4.99.mk
