@@ -34,7 +34,7 @@ $(KVIKDOS_COPY)/.patched: tests/patches/kvikdos.patch $(KVIKDOS_SRC_DEPS) $(KVIK
 	rm -rf $(KVIKDOS_COPY)
 	mkdir -p $(KVIKDOS_COPY)
 	cp -R $(KVIKDOS_DIR)/*.c $(KVIKDOS_DIR)/*.h $(KVIKDOS_DIR)/XTulator $(KVIKDOS_COPY)
-	patch -s -d $(KVIKDOS_COPY) -p1 < tests/patches/kvikdos.patch
+	git apply --directory=$(KVIKDOS_COPY) tests/patches/kvikdos.patch
 	touch $@
 
 # Shared objects (built once, reused by all test binaries).
@@ -49,4 +49,9 @@ build/tests/cpu8086.o: $(KVIKDOS_COPY)/.patched
 HARNESS = build/tests/test_harness.o build/tests/cpu8086.o
 
 build/tests/test_%: tests/test_%.c tests/test_common.h $(HARNESS)
-	$(CC) $(CFLAGS) -Wno-unused-function -I$(KVIKDOS_DIR) -o $@ $< $(HARNESS) -lpthread
+	$(CC) $(CFLAGS) -DVC_49910 -Wno-unused-function -I$(KVIKDOS_DIR) -o $@ $< $(HARNESS) -lpthread
+
+TEST_BINS_4_99_10 = $(addprefix build/tests/, $(TEST_GROUPS_BASE))
+.PHONY: test-kvikdos-4.99.10
+test-kvikdos-4.99.10: vc-4.99.10 $(TEST_BINS_4_99_10)
+	$(call run_kvikdos,4.99.10,$(OUT)/VC.COM,$(TEST_BINS_4_99_10),$(OUT)/VC.OVL)
