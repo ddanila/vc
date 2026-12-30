@@ -221,9 +221,15 @@ static int setup_fixtures(const char *master_dir, char **out_dir) {
       system(cmd);
       return -1;
     }
-    /* The help file of the same version, made beside the overlay. */
-    snprintf(cmd, sizeof(cmd), "cp \"$(dirname '%s')\"/VC.HLP '%s'/VC.HLP 2>/dev/null", ovl, tmp);
-    (void)!system(cmd);
+#ifdef VC_49910
+    /* The generic fixture is for 4.05. Require the matching help file. */
+    snprintf(cmd, sizeof(cmd), "cp 'build/4.99.10/VC.HLP' '%s/VC.HLP'", tmp);
+    if (system(cmd) != 0) {
+      snprintf(cmd, sizeof(cmd), "rm -rf '%s'", tmp);
+      system(cmd);
+      return -1;
+    }
+#endif
     /* Best-effort INI install. Missing INI is not fatal — VC will
      * boot to its banner and tests can still inspect the screen. */
     snprintf(cmd, sizeof(cmd),

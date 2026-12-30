@@ -361,6 +361,7 @@ EOF
 
     if [[ "$version" == "4.99.10" ]]; then
         build_jwasm_4_99 "$src" "$out"
+        make -C "$ROOT" "build/$version/VC.HLP"
     fi
 }
 
