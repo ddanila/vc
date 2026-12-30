@@ -62,6 +62,11 @@ jobs:
         shell: bash
         run: |
           mkdir -p release-assets
+          if [[ "${{ matrix.version }}" == 4.99.10 ]]; then
+            make package-4.99.10
+            cp build/vc49910.zip release-assets/vc-4.99.10.zip
+            exit 0
+          fi
           python3 - "release-assets/vc-${{ matrix.version }}.zip" \
                     "build/${{ matrix.version }}" <<'PY'
           import glob, os, sys, zipfile

@@ -64,3 +64,13 @@ This port follows [Serge Vakulenko’s work](https://github.com/sergev/Volkov-Co
 in [issue #44](https://github.com/ddanila/vc/issues/44). Its source lives in
 `versions/4.99/`. Run `make vc-4.99.10` to assemble the program and overlay
 in `build/4.99.10/` with the bundled JWasm and check the 64 KiB segment limits.
+
+- `make test-kvikdos-4.99.10` runs the emulator tests including the editor.
+  Initialize the kvikdos submodule first. The build patches a temporary copy
+  of the emulator to clear carry after a successful DOS Get Current Directory call.
+- `make package-4.99.10` creates `build/vc49910.zip` including the help file,
+  settings, menus, documentation and license.
+- `make test-lfn-4.99.10` runs the optional MS-DOS 7.1 tests against the
+  package. Set `NEO_TEST` to the neo-test executable and `NEODOS_DISK` to a
+  bootable MS-DOS 7.1 VHD with long filename support. Tests use copies of
+  the disk and need mtools for floppy tests. Missing inputs produce a skip.
