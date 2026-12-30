@@ -1109,7 +1109,7 @@ DialogHelp::
 ELSE
 DialogHelp:
 ENDIF
-;		CALL	Help			; Help
+		CALL	Help			; Help
 		JMP	@@DialNext
 IFDEF	__JWASM__
 DialogTab::

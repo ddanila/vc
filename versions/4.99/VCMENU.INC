@@ -196,7 +196,7 @@ Menu1_T		DW	M01_00			; Brief
 		DW	F17_01			; Re-read
 		DW	M18_01			; Filter...
 		DW	F62_01			; Drive...
-Menu2_T		DW	0	;M21_00		; Help
+Menu2_T		DW	M21_00			; Help
 		DW	F32_00			; Menu
 		DW	F33_00			; View
 		DW	F34_00			; Edit
@@ -246,7 +246,7 @@ Menu4_T		DW	M61_00			; General...
 		DW	M77_00			; Memory location
 		DW	0
 		DW	F49_00			; Save setup
-MenuS_T		DW	0	;M21_00		; Help
+MenuS_T		DW	M21_00			; Help
 		DW	F42_00			; Menu
 		DW	F43_00			; View...
 		DW	F44_00			; Edit...
@@ -260,7 +260,7 @@ MenuS_T		DW	0	;M21_00		; Help
 		DW	F09_01			; Gray +
 		DW	F10_00			; Gray -
 		DW	F76_01			; Gray *
-MenuC_T		DW	0	;M21_00		; Help
+MenuC_T		DW	M21_00			; Help
 		DW	F32_00			; Menu
 		DW	F33_00			; View...
 		DW	F34_00			; Edit...
@@ -1464,10 +1464,9 @@ M18_32:		CALL	Addr2Numb
 		RET
 M18_30		ENDP
 
-COMMENT	|
-M21_00:	CALL	Help			; Help
-	JMP	Func04
-|
+M21_00:		MOV	ES:HlpPage,Index_H	; Help
+		CALL	Help
+		JMP	Func04
 
 F60_00:		PUSH	DS			; Alt F10 - Tree
 		PUSH	ES

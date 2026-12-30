@@ -55,3 +55,12 @@ TEST_BINS_4_99_10 = $(addprefix build/tests/, $(TEST_GROUPS_BASE) $(TEST_GROUPS_
 .PHONY: test-kvikdos-4.99.10
 test-kvikdos-4.99.10: vc-4.99.10 $(TEST_BINS_4_99_10)
 	$(call run_kvikdos,4.99.10,$(OUT)/VC.COM,$(TEST_BINS_4_99_10),$(OUT)/VC.OVL)
+
+vc-4.99.10: $(OUT)/VC.HLP
+
+# HelpVer in VCDATA.INC, which VC compares with the header of the file
+HELPVER = $(shell sed -n "s/^HelpVer.*'\(.*\)'.*/\1/p" $(SRC)/VCDATA.INC)
+
+$(OUT)/VC.HLP: $(SRC)/VCHELP.TXT $(SRC)/VCDATA.INC tools/vchelp.py
+	@mkdir -p $(OUT)
+	python3 tools/vchelp.py make $(SRC)/VCHELP.TXT "$(HELPVER)" $@

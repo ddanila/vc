@@ -158,7 +158,7 @@ Input		PROC	FAR
 		CALL	Input0
 		CMP	AX,3B00h
 		JNE	@@Exit
-;		CALL	Help
+		CALL	Help
 		POP	AX
 		JMP	Input
   @@Exit:	INC	SP

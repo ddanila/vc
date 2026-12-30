@@ -653,6 +653,18 @@ EdArc		DB	?			; File is from an archive
 EdHelp		DB	?			; Hints: 1 - menu, 2 - extension file
 EditBuf		DB	LenEdit DUP(?)		; Edit line buffer
 UndoBuf		DB	LenEdit DUP(?)		; Undo buffer
+						; Help:
+HlpHandle	DW	?			; File handle
+HlpRoot		DD	?			; Offset of the index
+HlpPos		DD	?			; Offset of the entry
+HlpLins		DW	?			; Number of lines
+HlpTop		DW	?			; First line on the screen
+HlpSel		DW	?			; Cursor in the index
+HlpBase		DW	?			; Begin of the window
+HlpSize		DW	?			; Size of the window
+HlpTopic	DB	?			; Number of topic, 0 - index
+HlpCount	DB	?			; Number of topics
+HlpText		DB	LenHelp DUP(?)		; Text, HelpBuf is used by others
 MainExt		EQU	BYTE PTR $		; Buffer for the control files
 MainDat		ENDS
 
