@@ -650,6 +650,7 @@ EdHxCur		DB	?			; Cursor points 1 or 2 digit in HEX
 EdTxHex		DB	?			; Text / Hex mode
 EdChng		DB	?			; File was changed
 EdArc		DB	?			; File is from an archive
+EdHelp		DB	?			; Hints: 1 - menu, 2 - extension file
 EditBuf		DB	LenEdit DUP(?)		; Edit line buffer
 UndoBuf		DB	LenEdit DUP(?)		; Undo buffer
 MainExt		EQU	BYTE PTR $		; Buffer for the control files
