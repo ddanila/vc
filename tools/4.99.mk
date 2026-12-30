@@ -20,3 +20,7 @@ $(OUT)/VC.OVL: $(SRC)/VCOVL.ASM $(wildcard $(SRC)/*.INC) tools/check_segments.py
 	cd $(SRC) && $(JWASM) -q -Zne -DOFFICIAL -DTASMIDENT -Fl$(CURDIR)/$(OUT)/VCOVL.LST \
 	    -Fo$(CURDIR)/$@ -mz VCOVL.ASM
 	@python3 tools/check_segments.py $(OUT)/VCOVL.LST || { rm -f $@; exit 1; }
+
+.PHONY: test-lfn-4.99.10
+test-lfn-4.99.10: vc-4.99.10
+	python3 tests/lfn/run.py
