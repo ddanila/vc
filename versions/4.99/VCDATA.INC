@@ -5,9 +5,9 @@
 ;---------------------------------------------------------------
 
 PrgName		EQU	'Volkov Commander'
-VcVersion	EQU	'4.99.09 alpha'
-HelpVer		EQU	'VC 4.99.09 Help'
-VcID		EQU	'VVV009'
+VcVersion	EQU	'4.99.10 alpha'
+HelpVer		EQU	'VC 4.99.10 Help'
+VcID		EQU	'VVV010'
 
 MoDelay		EQU	40		; Mouse double click delay
 MiliSec		EQU	60		; auto CD time : sec x 0.01
