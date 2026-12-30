@@ -56,13 +56,11 @@ TEST_GROUPS_CONTRACT_4_05 = test_screen_contract test_viewer_contract \
 TEST_GROUPS_4_05    = $(TEST_GROUPS_BASE) $(TEST_GROUPS_EDITOR) \
                       $(TEST_GROUPS_BEHAVIOR_4_05) \
                       $(TEST_GROUPS_CONTRACT_4_05)
-TEST_GROUPS_4_99_10 = $(TEST_GROUPS_BASE)
 
 TEST_BINS_4_05    = $(addprefix tests/, $(TEST_GROUPS_4_05))
-TEST_BINS_4_99_10 = $(addprefix tests/, $(TEST_GROUPS_4_99_10))
 
-# All test binaries (union — same C files, build once)
-TEST_BINS_ALL = $(addprefix tests/, $(sort $(TEST_GROUPS_4_05) $(TEST_GROUPS_4_99_10)))
+# Standard harness binaries. The 4.99 suite builds a patched harness separately.
+TEST_BINS_ALL = $(addprefix tests/, $(sort $(TEST_GROUPS_4_05)))
 
 KVIKDOS_CPU_DEPS = $(KVIKDOS_DIR)/cpu8086.c $(KVIKDOS_DIR)/cpu8086.h \
                    $(KVIKDOS_DIR)/cpu8086_xt.h $(KVIKDOS_DIR)/mini_kvm.h \
@@ -113,9 +111,6 @@ endef
 test-kvikdos-4.05: $(TEST_BINS_4_05)
 	$(call run_kvikdos,4.05,build/4.05/VC.COM,$(TEST_BINS_4_05),)
 
-test-kvikdos-4.99.10: $(TEST_BINS_4_99_10)
-	$(call run_kvikdos,4.99.10,build/4.99.10/VC.COM,$(TEST_BINS_4_99_10),build/4.99.10/VC.OVL)
-
 test-kvikdos: test-kvikdos-4.05 test-kvikdos-4.99.10
 
 # QEMU e2e: boots real DOS with the built VC.COM.
@@ -131,6 +126,7 @@ test-4.99.10: test-kvikdos-4.99.10 test-qemu-4.99.10
 test: test-4.05 test-4.99.10
 
 clean:
+	rm -rf build/tests build/kvikdos
 	rm -f $(TEST_BINS_ALL) test_harness.o cpu8086.o
 	rm -f tests/test_*.o
 	rm -f coverage_*.bin coverage.bin
