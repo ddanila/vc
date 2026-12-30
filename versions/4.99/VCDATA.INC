@@ -23,6 +23,7 @@ LenFilt		EQU	25		; Length of custom filter
 LenSearch	EQU	24		; Length of Alt-search line
 LenBat		EQU	1000		; Length of full command line
 LenHelp		EQU	3000		; Maximal length of help page
+LenEdit		EQU	4000		; Length of line buffer of editor
 LenMask		EQU	32		; Length of mask
 LenMaskFull	EQU	256		; Full length of mask
 LenSwtch	EQU	20		; Length of COMMAND.COM switches
@@ -616,6 +617,41 @@ IniBuffer	DB	3+2*WCBini+CmnIni+2 DUP(?)
 TmpErr		DB	256 DUP(?)		; Temporary buffer for errors
 Stars		STAR	NmbStrs DUP(<>)		; Stars buffer
 HelpBuf		DB	LenHelp	DUP(?)		; Help buffer
+						; Internal editor:
+EdSeg		DW	?			; Segment of the text
+EdSpace		DW	?			; Its size in paragraphs
+EdLen		DD	?			; Length of the text
+EdFirst		DD	?			; Offset of first line on the screen
+EdOffst		DD	?			; Offset of begin of the current line
+EdEndBf		DD	?			; Offset of end of part of current line
+EdSizLn		DW	?			; Length of part of line in buffer
+EdCursr		DW	?			; Offset of the cursor in line buffer
+EdCol		DW	?			; Cursor position
+EdLine		DW	?			; Cursor line
+EdCol0		DW	?			; First column displayed on the screen
+EdLin0		DW	?			; First line displayed on the screen
+EdCol1		DW	?			; Cursor position for Up & Down
+EdBase		DW	?			; The base of the edit window
+EdSize		DW	?			; The size of the edit window
+EdUndo		DW	?			; Length of line in undo buffer
+EdKeyBar	DW	?			; Key bar and Clock status
+EdShape		DW	?			; Original cursor shape
+EdTrans		DW	?			; Translation procedure for search
+EdUpdat		DB	?			; Update line buffer
+EdWhole		DB	?			; The whole line allocates buffer
+EdUpDwn		DB	?			; Up & Down flag
+EdHex1		DB	?			; Cursor digit pointer for Up & Down
+EdScrn		DB	?			; Output all edit window
+EdCurLn		DB	?			; It doesn't need to output line
+EdWrite		DB	?			; File was written
+EdStat		DB	?			; Status line
+EdHexAs		DB	?			; Hex / ASCII field in HEX mode
+EdHxCur		DB	?			; Cursor points 1 or 2 digit in HEX
+EdTxHex		DB	?			; Text / Hex mode
+EdChng		DB	?			; File was changed
+EdArc		DB	?			; File is from an archive
+EditBuf		DB	LenEdit DUP(?)		; Edit line buffer
+UndoBuf		DB	LenEdit DUP(?)		; Undo buffer
 MainExt		EQU	BYTE PTR $		; Buffer for the control files
 MainDat		ENDS
 
