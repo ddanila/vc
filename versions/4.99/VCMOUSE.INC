@@ -8,6 +8,7 @@
 ;	Init mouse
 ;---------------------------------------------------------------
 		.CODE	Subs
+		.CODE	Subs2
 IniMous		PROC	FAR
 		CMP	ES:MousRes,0
 		JZ	@@Reset
@@ -57,6 +58,7 @@ IniMous		PROC	FAR
 		CALL	ShowMouse
 		RET
 IniMous		ENDP
+		.CODE	Subs
 
 ;---------------------------------------------------------------
 ;	Set type of mouse cursor
@@ -226,6 +228,7 @@ MouseRepeat	ENDP
 ;	Return:	   CY - continue
 ;		   NZ - action
 ;---------------------------------------------------------------
+		.CODE	Subs2
 MouseDblClick	PROC	FAR
 		PUSH	DX
 		CMP	ES:MouseEnter,0
@@ -282,6 +285,7 @@ MouseDblClick	PROC	FAR
 		OR	AH,AH
 		RET
 MouseDblClick	ENDP
+		.CODE	Subs
 
 ;---------------------------------------------------------------
 ;	Check cursor in window

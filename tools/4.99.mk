@@ -24,3 +24,29 @@ $(OUT)/VC.OVL: $(SRC)/VCOVL.ASM $(wildcard $(SRC)/*.INC) tools/check_segments.py
 .PHONY: test-lfn-4.99.10
 test-lfn-4.99.10: vc-4.99.10
 	python3 tests/lfn/run.py
+
+# The emulator is built from a copy with our corrections: DOS clears the carry
+# flag when AH=47h succeeds, kvikdos leaves it as it was.
+KVIKDOS_COPY = build/kvikdos
+
+$(KVIKDOS_COPY)/.patched: tests/patches/kvikdos.patch $(KVIKDOS_SRC_DEPS) $(KVIKDOS_CPU_DEPS) \
+                          $(KVIKDOS_DIR)/test_harness.c $(KVIKDOS_DIR)/test_harness.h
+	rm -rf $(KVIKDOS_COPY)
+	mkdir -p $(KVIKDOS_COPY)
+	cp -R $(KVIKDOS_DIR)/*.c $(KVIKDOS_DIR)/*.h $(KVIKDOS_DIR)/XTulator $(KVIKDOS_COPY)
+	patch -s -d $(KVIKDOS_COPY) -p1 < tests/patches/kvikdos.patch
+	touch $@
+
+# Shared objects (built once, reused by all test binaries).
+build/tests/test_harness.o: $(KVIKDOS_COPY)/.patched
+	@mkdir -p $(@D)
+	$(CC) $(CFLAGS) -c -o $@ $(KVIKDOS_COPY)/test_harness.c
+
+build/tests/cpu8086.o: $(KVIKDOS_COPY)/.patched
+	@mkdir -p $(@D)
+	$(CC) $(CPU_CFLAGS) -c -o $@ $(KVIKDOS_COPY)/cpu8086.c
+
+HARNESS = build/tests/test_harness.o build/tests/cpu8086.o
+
+build/tests/test_%: tests/test_%.c tests/test_common.h $(HARNESS)
+	$(CC) $(CFLAGS) -Wno-unused-function -I$(KVIKDOS_DIR) -o $@ $< $(HARNESS) -lpthread

@@ -5,8 +5,7 @@
 ;---------------------------------------------------------------
 
 		.MODEL	Medium,C
-;		.STACK	3072 ; 3K
-		.STACK	2304 ; 2.2K
+		.STACK	3072
 IFDEF	__JWASM__
 		OPTION oldstructs
 		.DOSSEG

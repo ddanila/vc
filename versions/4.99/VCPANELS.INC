@@ -2642,6 +2642,7 @@ PutVwName	ENDP
 ;	Get current path
 ;	Return:	   CY - if error
 ;---------------------------------------------------------------
+		.CODE	Subs2
 GetPath		PROC	FAR	USES	AX CX DX SI DI DS
 		PUSH	ES
 		POP	DS
@@ -2706,6 +2707,7 @@ GetPath		PROC	FAR	USES	AX CX DX SI DI DS
   @@Exit:	MOV	DS:PathEr,AL
 		RET
 GetPath		ENDP
+		.CODE	Subs
 
 ;---------------------------------------------------------------
 ;	Save setup

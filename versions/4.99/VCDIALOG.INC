@@ -92,6 +92,7 @@ MinBxCorr	ENDP
 ;		DH,DL - size
 ;		   AH - color
 ;---------------------------------------------------------------
+		.CODE	Subs2
 ShadBox		PROC	FAR	USES	AX BX CX DX SI DI ES
 		MOV	CL,DH
 		MOV	CH,0
@@ -126,6 +127,7 @@ ShadBox		PROC	FAR	USES	AX BX CX DX SI DI ES
 		LOOP	@@Shadow
 		RET
 ShadBox		ENDP
+		.CODE	Subs
 
 ;---------------------------------------------------------------
 ;	Box
@@ -3069,6 +3071,7 @@ MnMn60		ENDP
 ;		ES:DI - history buffer
 ;		   CX - length of history buffer
 ;---------------------------------------------------------------
+		.CODE	Subs2
 SaveHistory	PROC	FAR	USES	AX BX CX DX SI DI
 		MOV	BX,DI
 		MOV	DX,CX
@@ -3133,3 +3136,4 @@ SaveHistory	PROC	FAR	USES	AX BX CX DX SI DI
 		MOV	ES:[SI],AL
   @@Exit:	RET
 SaveHistory	ENDP
+		.CODE	Subs
