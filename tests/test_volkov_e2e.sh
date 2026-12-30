@@ -60,15 +60,15 @@ echo "=== Volkov Commander DOS e2e ($VERSION) ==="
 echo "VC.COM: $VC_BINARY"
 
 cp "$BASE_IMG" "$BOOT_IMG"
-mcopy -o -i "$BOOT_IMG" "$VC_BINARY" ::VC.COM
-# 4.99.10 also needs VC.OVL on the boot floppy.
+# 4.99.10 is tested as it is released. There is no drive C:, which VC.INI names.
 if [[ "$VERSION" == "4.99.10" ]]; then
-    if [[ -f "$REPO_ROOT/build/$VERSION/VC.OVL" ]]; then
-        mcopy -o -i "$BOOT_IMG" "$REPO_ROOT/build/$VERSION/VC.OVL" ::VC.OVL
-    else
-        echo "ERROR: build/$VERSION/VC.OVL missing — 4.99.10 needs it" >&2
-        exit 1
-    fi
+    PACKAGE_DIR="$OUT_DIR/package"
+    rm -rf "$PACKAGE_DIR"
+    mkdir "$PACKAGE_DIR"
+    unzip -q "$REPO_ROOT/build/vc49910.zip" -d "$PACKAGE_DIR"
+    mcopy -o -i "$BOOT_IMG" "$PACKAGE_DIR"/* ::
+else
+    mcopy -o -i "$BOOT_IMG" "$VC_BINARY" ::VC.COM
 fi
 printf '@ECHO OFF\r\nVC.COM\r\n' > "$AUTOEXEC"
 mcopy -o -i "$BOOT_IMG" "$AUTOEXEC" ::AUTOEXEC.BAT
@@ -99,10 +99,15 @@ fi
 echo "Waiting for Volkov Commander screen ..."
 # The function-key bar text and version-line banner differ across
 # 4.05 and 4.99.10; match on substrings present in both.
+# Both panels of 4.99.10 cover the banner: Ctrl-O hides and shows them.
+SHOW_BANNER=""
+[[ "$VERSION" == "4.99.10" ]] && SHOW_BANNER="ctrl-o"
 python3 "$REPO_ROOT/tests/screen_expect.py" \
     "$QMP_SOCK" "$SCREEN_LOG" \
     'Help' '' \
     'View' '' \
+    'Quit' "$SHOW_BANNER" \
+    'Volkov Commander' "$SHOW_BANNER" \
     'Quit' ''
 
 kill "$QEMU_PID" 2>/dev/null || true
@@ -134,6 +139,12 @@ if grep -qi "vc[ .]*com" "$SCREEN_LOG"; then
     ok "Directory panel shows injected VC.COM"
 else
     fail "Directory panel does not show VC.COM"
+fi
+
+if grep -q "Insert diskette" "$SCREEN_LOG"; then
+    fail "Asks for a diskette at the start"
+else
+    ok "No request for a diskette"
 fi
 
 if grep -q "=== Final screen ===" "$SCREEN_LOG"; then
