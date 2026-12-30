@@ -1,0 +1,28 @@
+             The Volkov Commander: history of changes
+
+Version 4.99.10, December 29, 2026
+
+Since 4.99.09:
+
+  - Internal editor (F4), from 4.05, with long file names.
+  - The menu and extension files can be edited from the pull-down menu,
+    with hints about their format.
+  - Help (F1), with the text of 4.05 brought up to date.
+  - Long file names are shown by default; Ctrl-N switches them.
+  - If a drive in VC.INI does not exist, VC starts on the current one.
+    It asked for a diskette before.
+  - Find File found nothing on drives whose driver returns paths
+    without a trailing backslash.
+  - Ctrl-C was not handled correctly while DOS reads input.
+  - The program hung on computers of the PC/XT class when it looked
+    for an extended keyboard.
+
+If you come from 4.05, these are the main differences of the 4.99
+versions:
+
+  - Long file names.
+  - VC.OVL is needed beside VC.COM.
+  - ZIP files open as a panel.
+  - While a command runs, VC can keep itself in XMS, in EMS or in a
+    swap file.
+  - VC.INI has another format, and there is no VCSETUP.

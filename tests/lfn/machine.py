@@ -17,12 +17,13 @@ ROOT = Path(__file__).resolve().parents[2]
 NEO_TEST = Path(os.environ.get('NEO_TEST', ROOT.parent / 'neo-dos/build/neo-test'))
 DISK = Path(os.environ.get('NEODOS_DISK', Path.home() / '.msdos/c.vhd'))
 BUILD = ROOT / 'build/4.99.10'
+PACKAGE = ROOT / 'build/vc49910.zip'
 PROMPT = 'Now you are in MS-DOS 7.10 prompt'
 
 
 def missing():
     """What the tests need and this computer does not have."""
-    return [str(path) for path in (NEO_TEST, DISK, BUILD / 'VC.COM', BUILD / 'VC.OVL') if not path.exists()]
+    return [str(path) for path in (NEO_TEST, DISK, BUILD / 'VC.COM', BUILD / 'VC.OVL', PACKAGE) if not path.exists()]
 
 
 class Case:

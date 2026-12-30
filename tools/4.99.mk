@@ -22,7 +22,7 @@ $(OUT)/VC.OVL: $(SRC)/VCOVL.ASM $(wildcard $(SRC)/*.INC) tools/check_segments.py
 	@python3 tools/check_segments.py $(OUT)/VCOVL.LST || { rm -f $@; exit 1; }
 
 .PHONY: test-lfn-4.99.10
-test-lfn-4.99.10: vc-4.99.10
+test-lfn-4.99.10: package-4.99.10
 	python3 tests/lfn/run.py
 
 # The emulator is built from a copy with our corrections: DOS clears the carry
@@ -64,3 +64,11 @@ HELPVER = $(shell sed -n "s/^HelpVer.*'\(.*\)'.*/\1/p" $(SRC)/VCDATA.INC)
 $(OUT)/VC.HLP: $(SRC)/VCHELP.TXT $(SRC)/VCDATA.INC tools/vchelp.py
 	@mkdir -p $(OUT)
 	python3 tools/vchelp.py make $(SRC)/VCHELP.TXT "$(HELPVER)" $@
+
+.PHONY: package-4.99.10
+PACKAGE = build/vc49910.zip
+
+package-4.99.10: $(PACKAGE)
+
+$(PACKAGE): $(OUT)/VC.COM $(OUT)/VC.OVL $(OUT)/VC.HLP $(SRC)/VCDATA.INC $(wildcard package/*) $(SRC)/LICENSE.TXT tools/package.py
+	python3 tools/package.py $(OUT) $@

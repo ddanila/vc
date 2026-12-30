@@ -1,0 +1,4 @@
+' Commands for Enter, by file extension. F1 in Volkov Commander has
+' the details, under "Extension file edit". ZIP files open as a panel.
+arj:	arj x -v !~.!
+lzh:	lha x !~.!

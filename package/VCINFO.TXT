@@ -1,0 +1,88 @@
+             The Volkov Commander, Version 4.99.10
+          Copyright (C) 1991-2000 Vsevolod V. Volkov
+
+Volkov Commander is a two-panel file manager for DOS. This version
+joins the long file names of 4.99.09 with the internal editor of 4.05.
+It is developed at
+
+    https://github.com/sergev/Volkov-Commander
+
+
+REQUIREMENTS
+
+  - an IBM PC or compatible
+  - DOS 3.20 or later
+  - for long file names, a DOS that provides them: a DOS box of
+    Windows 9x, or MS-DOS 7.1 with the DOSLFN driver. Elsewhere names
+    are 8.3, and everything else works.
+
+
+INSTALLATION
+
+Unpack the files into a directory of their own, for example C:\VC, and
+start VC. "VC /?" lists the switches.
+
+VC.COM and VC.OVL work only together: always replace both. To start VC
+from other directories, add its directory to PATH.
+
+If you have an older version, keep its directory. VC.INI of 4.05 has
+another format, and this version does not read it.
+
+
+FILES
+
+  VC.COM         the program that you start
+  VC.OVL         its main part
+  VC.HLP         help
+  VC.INI         settings
+  VC.EXT         commands for Enter, by file extension
+  VCVIEW.EXT     programs for F3, by file extension
+  VCEDIT.EXT     programs for F4, by file extension
+  VC.MNU         user menu (F2)
+  ARCHIVES.MNU   its submenu for archives; needs PKZIP, ARJ or LHA
+  FORMAT.MNU     its submenu for floppy disks
+  VCINFO.TXT     this file
+  VCNEWS.TXT     changes
+  LICENSE.TXT    license
+
+The menus and the .EXT files are plain text, and examples to change as
+you like. Without VC.INI, VC says so and starts with its defaults.
+
+Old programs do not take long names. In menus and .EXT files !~.! gives
+them the short name of the file, and !~@ a list with short names. !.!
+and !@ give long names where there are any; put quotes around "!.!"
+because of the spaces.
+
+
+FIRST STEPS
+
+  F1       help
+  Tab      the other panel
+  Ctrl-N   long or short names
+  F3, F4   view, edit
+  F9       menu; the settings are under Options
+  F10      quit
+
+
+KNOWN GAPS
+
+  - Tested only in emulators, mostly with MS-DOS 7.1. Keep copies of
+    important files.
+  - Not tested: the mouse in the editor and in help, and keeping the
+    program in EMS while a command runs.
+  - "Screen saver..." in the menu does nothing.
+  - There is no VCSETUP program, and the one of 4.05 does not fit.
+  - The editor holds the file in conventional memory, which limits its
+    size.
+
+Please report problems at
+
+    https://github.com/sergev/Volkov-Commander/issues
+
+
+AUTHORS
+
+Vsevolod V. Volkov wrote Volkov Commander. This version starts from the
+work on 4.99.09 by Danila Sukharev, Vlad Gnatov and arkdevil at
+
+    https://github.com/ddanila/vc

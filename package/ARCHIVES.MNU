@@ -1,0 +1,8 @@
+Z:	Pack selected files with PKZIP
+	pkzip -rp !~.zip @!~@
+A:	Pack selected files with ARJ
+	arj a -r !~ !!!~@
+L:	Pack selected files with LHA
+	lha a -rx !~ @!~@
+F10:	Main menu
+	vc.mnu

@@ -1,0 +1,10 @@
+F1:	Format A: 1.44 M
+	format a: /f:1.44
+F2:	Format A: 1.2 M
+	format a: /f:1.2
+F3:	Format A: 720 K
+	format a: /f:720
+F4:	Format A: 360 K
+	format a: /f:360
+F10:	Main menu
+	vc.mnu

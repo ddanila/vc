@@ -1,0 +1,6 @@
+F1:	Archives...
+	archives.mnu
+F2:	Format floppy disk...
+	format.mnu
+F3:	Memory in use
+	mem /c /p

@@ -91,11 +91,6 @@ Swap_F		DB	'VCSWAP.000',0
 Mask_S		DB	'\*.*',0,0
 Title_S		DB	'The ',PrgName,', Version ',VcVersion,13,10
 		DB	'Copyright (C) 1991-2000 Vsevolod V. Volkov'
-		IFDEF	OFFICIAL
-		DB	13,10
-		DB	13,10, 'THIS IS ONLY A TEST VERSION'
-		DB	13,10, 'AUTHOR DOES NOT WARRANTY ANYTHING'
-		ENDIF
 		DB	13,10, '$'
 Version_S	DB	13,10, 'This program requires DOS 3.20 or later.'
 		DB	13,10, 0

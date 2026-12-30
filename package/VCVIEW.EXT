@@ -1,0 +1,5 @@
+' Programs for F3, by file extension. The built-in viewer shows the rest.
+' Take away the ' and put your program in:
+'
+' dbf:	dbview.exe !~.!
+' doc, wri:	c:\tools\docview.exe !~.!

@@ -5,7 +5,7 @@
 ;---------------------------------------------------------------
 
 PrgName		EQU	'Volkov Commander'
-VcVersion	EQU	'4.99.10 alpha'
+VcVersion	EQU	'4.99.10'
 HelpVer		EQU	'VC 4.99.10 Help'
 VcID		EQU	'VVV010'
 
