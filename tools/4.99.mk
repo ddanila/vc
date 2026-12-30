@@ -72,3 +72,6 @@ package-4.99.10: $(PACKAGE)
 
 $(PACKAGE): $(OUT)/VC.COM $(OUT)/VC.OVL $(OUT)/VC.HLP $(SRC)/VCDATA.INC $(wildcard package/*) $(SRC)/LICENSE.TXT tools/package.py
 	python3 tools/package.py $(OUT) $@
+
+test-qemu-4.99.10: package-4.99.10
+	DOS_IMAGE="$(or $(DOS_IMAGE),$(wildcard ../msdos/out/floppy.img))" bash tests/test_volkov_e2e.sh 4.99.10

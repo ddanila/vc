@@ -74,3 +74,18 @@ in `build/4.99.10/` with the bundled JWasm and check the 64 KiB segment limits.
   package. Set `NEO_TEST` to the neo-test executable and `NEODOS_DISK` to a
   bootable MS-DOS 7.1 VHD with long filename support. Tests use copies of
   the disk and need mtools for floppy tests. Missing inputs produce a skip.
+
+### Testing with ddanila/msdos
+
+Run `make test-4.99.10` for the kvikdos suite and the QEMU test. The latter
+prefers a copy of `../msdos/out/floppy.img` from the
+[MS-DOS 6.22-compatible build](https://github.com/ddanila/msdos) after
+`make deploy`. Without that image it uses the same minimal DOS floppy as
+`build.sh`. Use `make test-qemu-4.99.10 DOS_IMAGE=/path/to/floppy.img`
+to run QEMU alone with another copy of that image. Install QEMU, mtools,
+Python 3 and GNU coreutils on the host.
+
+QEMU boots the packaged release without a C: drive, checks the version and
+F1 help, creates an 8.3 file with Shift-F4, finds it with Alt-F7 and checks
+the saved bytes. This DOS target uses short names. Only the optional
+`test-lfn-4.99.10` suite requires the separate MS-DOS 7.1 environment.

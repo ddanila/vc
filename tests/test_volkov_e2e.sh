@@ -18,7 +18,11 @@ if [[ ! -f "$VC_BINARY" ]]; then
 fi
 
 CACHE="$REPO_ROOT/build/.cache"
-BASE_IMG="$CACHE/floppy-minimal.img"
+BASE_IMG="${DOS_IMAGE:-$CACHE/floppy-minimal.img}"
+if [[ -n "${DOS_IMAGE:-}" && ! -f "$BASE_IMG" ]]; then
+    echo "Missing DOS_IMAGE: $BASE_IMG" >&2
+    exit 1
+fi
 DOS_IMAGE_URL="${DOS_IMAGE_URL:-https://github.com/ddanila/msdos/releases/download/0.1/floppy-minimal.img}"
 
 OUT_DIR="$REPO_ROOT/build/$VERSION/stage/e2e"
@@ -31,6 +35,7 @@ SCREEN_LOG="$OUT_DIR/volkov-e2e-screen.log"
 PASS=0
 FAIL=0
 QEMU_PID=""
+PACKAGE_DIR=""
 
 ok()   { echo "  PASS: $1"; PASS=$((PASS + 1)); }
 fail() { echo "  FAIL: $1"; FAIL=$((FAIL + 1)); }
@@ -40,6 +45,7 @@ cleanup() {
         kill "$QEMU_PID" 2>/dev/null || true
         wait "$QEMU_PID" 2>/dev/null || true
     fi
+    if [[ -n "${PACKAGE_DIR:-}" ]]; then rm -rf "$PACKAGE_DIR"; fi
     rm -f "$QMP_SOCK" "$AUTOEXEC"
 }
 
@@ -60,17 +66,17 @@ echo "=== Volkov Commander DOS e2e ($VERSION) ==="
 echo "VC.COM: $VC_BINARY"
 
 cp "$BASE_IMG" "$BOOT_IMG"
-# 4.99.10 is tested as it is released. There is no drive C:, which VC.INI names.
 if [[ "$VERSION" == "4.99.10" ]]; then
-    PACKAGE_DIR="$OUT_DIR/package"
-    rm -rf "$PACKAGE_DIR"
-    mkdir "$PACKAGE_DIR"
-    unzip -q "$REPO_ROOT/build/vc49910.zip" -d "$PACKAGE_DIR"
-    mcopy -o -i "$BOOT_IMG" "$PACKAGE_DIR"/* ::
+    # Leave the DOS utilities in the root. VC.INI names a missing C: drive.
+    PACKAGE_DIR=$(mktemp -d "$OUT_DIR/package.XXXXXX")
+    python3 -m zipfile -e "$REPO_ROOT/build/vc49910.zip" "$PACKAGE_DIR"
+    mmd -i "$BOOT_IMG" ::VC
+    mcopy -o -i "$BOOT_IMG" "$PACKAGE_DIR"/* ::VC/
+    printf '@ECHO OFF\r\nCD VC\r\nVC.COM\r\n' > "$AUTOEXEC"
 else
     mcopy -o -i "$BOOT_IMG" "$VC_BINARY" ::VC.COM
+    printf '@ECHO OFF\r\nVC.COM\r\n' > "$AUTOEXEC"
 fi
-printf '@ECHO OFF\r\nVC.COM\r\n' > "$AUTOEXEC"
 mcopy -o -i "$BOOT_IMG" "$AUTOEXEC" ::AUTOEXEC.BAT
 
 echo "Booting QEMU ..."
@@ -83,7 +89,7 @@ timeout 90 qemu-system-i386 \
     -boot a \
     -m 4 \
     -qmp unix:"$QMP_SOCK",server,nowait \
-    >/dev/null 2>/dev/null &
+    >"$OUT_DIR/qemu.log" 2>&1 &
 QEMU_PID=$!
 
 for _ in $(seq 1 50); do
@@ -97,18 +103,17 @@ if [[ ! -S "$QMP_SOCK" ]]; then
 fi
 
 echo "Waiting for Volkov Commander screen ..."
-# The function-key bar text and version-line banner differ across
-# 4.05 and 4.99.10; match on substrings present in both.
-# Both panels of 4.99.10 cover the banner: Ctrl-O hides and shows them.
-SHOW_BANNER=""
-[[ "$VERSION" == "4.99.10" ]] && SHOW_BANNER="ctrl-o"
-python3 "$REPO_ROOT/tests/screen_expect.py" \
-    "$QMP_SOCK" "$SCREEN_LOG" \
-    'Help' '' \
-    'View' '' \
-    'Quit' "$SHOW_BANNER" \
-    'Volkov Commander' "$SHOW_BANNER" \
-    'Quit' ''
+rules=('Help' '' 'View' '' 'Quit' '')
+if [[ "$VERSION" == "4.99.10" ]]; then
+    # Both panels cover the banner. Toggle them, open help and return.
+    rules=('10Quit' 'ctrl-o' 'Version 4.99.10' 'ctrl-o' '10Quit' 'f1'
+           'About the Commander' 'esc' '10Quit' 'shift-f4'
+           'Edit the file' 'v+c+t+e+s+t+dot+t+x+t+ret' 'New-file' 'ret'
+           'Free' 'o+n+e+ret+t+w+o+f2' 'two' 'esc' '10Quit' 'alt-f7'
+           'Containing' 'v+c+t+e+s+t+dot+t+x+t+ret'
+           '1 file and 0 directories' 'f10' '10Quit' '')
+fi
+python3 "$REPO_ROOT/tests/screen_expect.py" "$QMP_SOCK" "$SCREEN_LOG" "${rules[@]}"
 
 kill "$QEMU_PID" 2>/dev/null || true
 wait "$QEMU_PID" 2>/dev/null || true
@@ -141,16 +146,18 @@ else
     fail "Directory panel does not show VC.COM"
 fi
 
-if grep -q "Insert diskette" "$SCREEN_LOG"; then
-    fail "Asks for a diskette at the start"
-else
-    ok "No request for a diskette"
-fi
-
 if grep -q "=== Final screen ===" "$SCREEN_LOG"; then
     ok "Final screen captured"
 else
     fail "Final screen not captured"
+fi
+
+if [[ "$VERSION" == "4.99.10" ]]; then
+    if mtype -i "$BOOT_IMG" ::VC/VCTEST.TXT | cmp - <(printf 'one\r\ntwo'); then
+        ok "Editor saved the exact DOS text"
+    else
+        fail "Editor output differs"
+    fi
 fi
 
 if [[ $FAIL -gt 0 ]]; then

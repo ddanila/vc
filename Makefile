@@ -116,9 +116,6 @@ test-kvikdos: test-kvikdos-4.05 test-kvikdos-4.99.10
 test-qemu-4.05:
 	bash tests/test_volkov_e2e.sh 4.05
 
-test-qemu-4.99.10:
-	bash tests/test_volkov_e2e.sh 4.99.10
-
 # Combined per-version targets and the catch-all.
 test-4.05: test-kvikdos-4.05 test-qemu-4.05
 test-4.99.10: test-kvikdos-4.99.10 test-qemu-4.99.10
