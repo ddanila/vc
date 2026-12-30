@@ -195,8 +195,9 @@ static void test_menu_checkmarks(void) {
 
   if (lc >= 0) {
     /* Checkbox column is lc+1 (one inside left border).
-       Scan for √ (0xFB) marks — should find exactly 2:
-       one for the active view mode, one for the active sort. */
+       Scan for √ (0xFB) marks: one for the active view mode, one for
+       the active sort, and in 4.99.10 one for long names. */
+    int expected = test_is_vc_499() ? 3 : 2;
     int check_count = 0;
     int first_check_row = -1;
     for (int r = 2; r < 20; r++) {
@@ -205,7 +206,7 @@ static void test_menu_checkmarks(void) {
         if (first_check_row < 0) first_check_row = r;
       }
     }
-    check(check_count == 2, "exactly 2 checkmarks in dropdown");
+    check(check_count == expected, "expected checkmarks in dropdown");
     /* First checkmark should be on Brief (first item, row 2). */
     check(first_check_row == 2,
           "first checkmark on Brief (row 2)");
