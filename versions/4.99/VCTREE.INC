@@ -1595,10 +1595,12 @@ SaveTreeInfo	PROC	FAR
 		JBE	@@ChkFile
 		MOV	BYTE PTR DS:[SI],'0'
 		LOOP	@@NextFile
-		MOV	AX,3
+		MOV	AX,5			; No name is free
   @@ExNewTree:	POP	DI
 		POP	DS
-		CMP	AX,WORD PTR 2
+		CMP	AX,WORD PTR 2		; No such file
+		JE	@@SaveHome
+		CMP	AX,WORD PTR 3		; DOSLFN says it so
 		JNE	@@Error
   @@SaveHome:	PUSH	BX
 		XOR	BX,BX
@@ -1629,9 +1631,11 @@ SaveTreeFile	PROC	NEAR
 		MOV	AX,4300h
 		CALL	Intr21			; stat()
 		JNC	@@OpenFile
-		CMP	AX,WORD PTR 2
+		CMP	AX,WORD PTR 2		; No such file
+		JE	@@NewFile
+		CMP	AX,WORD PTR 3		; DOSLFN says it so
 		JNE	@@Error
-		MOV	CX,BX
+  @@NewFile:	MOV	CX,BX
   @@OpenFile:	OR	CL,fa_ARCHIVE
 		MOV	ES:BlockCritErrBox,1
 		MOV	AH,3Ch

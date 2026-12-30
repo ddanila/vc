@@ -13,6 +13,8 @@ Since 4.99.09:
     It asked for a diskette before.
   - Find File found nothing on drives whose driver returns paths
     without a trailing backslash.
+  - New files could not be saved on drives whose long names come from
+    DOSLFN: in the editor, VC.INI and the directory tree.
   - Ctrl-C was not handled correctly while DOS reads input.
   - The program hung on computers of the PC/XT class when it looked
     for an extended keyboard.
