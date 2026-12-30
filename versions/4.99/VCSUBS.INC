@@ -505,6 +505,7 @@ PutMnu1		ENDP
 ;---------------------------------------------------------------
 ;	Output prompt & command line
 ;---------------------------------------------------------------
+		.CODE	Subs2
 PutPrompt	PROC	FAR	USES	AX BX DX SI DI DS
 		LOCAL	PathBuf[LenPath]:BYTE
 		MOV	DS,ES:WCBsec
@@ -576,10 +577,12 @@ PutPrompt	PROC	FAR	USES	AX BX DX SI DI DS
 		CALL	DosCom
 		RET
 PutPrompt	ENDP
+		.CODE	Subs
 
 ;---------------------------------------------------------------
 ;	Output command line
 ;---------------------------------------------------------------
+		.CODE	Subs2
 DosCom		PROC	FAR
 		PUSH	DS
 		PUSH	SI
@@ -638,6 +641,7 @@ DosCm2:		MOV	DS:OutCol,BL
 		POP	DS
 		RET
 DosCom		ENDP
+		.CODE	Subs
 
 ;---------------------------------------------------------------
 ;	Panel
@@ -1976,6 +1980,7 @@ PutSize		ENDP
 ;		ES:DI - address of buffer
 ;		   AL - year format: 0=YY, 1=YYYY
 ;---------------------------------------------------------------
+		.CODE	Subs2
 PutDate		PROC	FAR	USES	AX BX CX DX SI
 		MOV	DL,AL
 		MOV	AX,DS:[SI].DateF
@@ -2037,12 +2042,14 @@ PutDate		PROC	FAR	USES	AX BX CX DX SI
 		MOV	BYTE PTR ES:[DI],0
 		RET
 PutDate		ENDP
+		.CODE	Subs
 
 ;---------------------------------------------------------------
 ;	Output time
 ;		DS:SI - address of disk buffer
 ;		ES:DI - address of buffer
 ;---------------------------------------------------------------
+		.CODE	Subs2
 PutTime		PROC	FAR	USES	AX BX CX DX
 		CMP	ES:Country.TimeFmt,0
 		JZ	@@Space
@@ -2098,6 +2105,7 @@ PutTime		PROC	FAR	USES	AX BX CX DX
   @@Exit:	MOV	BYTE PTR ES:[DI],0
 		RET
 PutTime		ENDP
+		.CODE	Subs
 
 ;---------------------------------------------------------------
 ;	Output attributes
@@ -2248,6 +2256,7 @@ CorPar		ENDP
 ;		 AL=0 - reset cursor
 ;		 AL=1 - set cursor
 ;---------------------------------------------------------------
+		.CODE	Subs2
 SetCur		PROC	FAR	USES	AX BX CX DX SI DI ES
 		MOV	AH,Back_C
 		CMP	AL,0
@@ -2364,6 +2373,7 @@ SetCur		PROC	FAR	USES	AX BX CX DX SI DI ES
 		CALL	Window
   @@Exit:	RET
 SetCur		ENDP
+		.CODE	Subs
 
 ;---------------------------------------------------------------
 ;	Test info
@@ -2519,6 +2529,7 @@ FindNextItem	ENDP
 ;		DS:SI - string, 0 - if not found
 ;		DS:AX - main extension
 ;---------------------------------------------------------------
+		.CODE	Subs2
 FindExt		PROC	FAR	USES	BX CX DX
 		LOCAL	NameBuf[256+1]:BYTE
 ; JWASM aligns word type variables at word boundary, but TASM doesn't
@@ -2668,6 +2679,7 @@ ENDIF
 		STC
   @@Exit:	RET
 FindExt		ENDP
+		.CODE	Subs
 
 ;---------------------------------------------------------------
 ;	Find command in ext file
@@ -3355,6 +3367,7 @@ FindPathMove	ENDP
 ;		ES:DI - buffer (cluster, total, free)
 ;	Return:	   CY - error, AX - code
 ;---------------------------------------------------------------
+		.CODE	Subs2
 GetDiskInfo	PROC	FAR	USES	BX CX DX SI DI DS
 		LOCAL	DiskBuffer[4]:BYTE
 		LOCAL	InfoBuffer[3Ch]:BYTE
@@ -3473,3 +3486,4 @@ GetDiskInfo	PROC	FAR	USES	BX CX DX SI DI DS
 		MOV	ES:[SI+0].Lo,1
   @@Exit:	RET
 GetDiskInfo	ENDP
+		.CODE	Subs

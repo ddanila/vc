@@ -1697,7 +1697,7 @@ SetTreeCursor	PROC	FAR			; Find cursor position
 		PUSH	ES
 		POP	DS
 		POP	ES
-SetTreeCursor	ENDP
+SetTreeCursor	ENDP			; Continues in FindTreeCursor
 
 FindTreeCursor	PROC	FAR
 		MOV	AL,ES:DosShortPath[0]
