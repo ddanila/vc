@@ -2237,6 +2237,10 @@ Init58:		LODSB
 		POP	CX
 		MOV	DI,OFFSET TmpData.WCB2sav
 		REP	MOVSB
+		MOV	DI,OFFSET TmpData.WCB1sav.WinShortPath
+		CALL	ChkSavedPath
+		MOV	DI,OFFSET TmpData.WCB2sav.WinShortPath
+		CALL	ChkSavedPath
 		JMP	Init65
 
 ;------------------------ Default init -------------------------
@@ -3552,6 +3556,30 @@ ReadFile	PROC	NEAR
 		POPF
   @@Exit:	RET
 ReadFile	ENDP
+
+;---------------------------------------------------------------
+;	Check path from the setup file. When its drive does not exist,
+;	take the root of the current drive
+;		DS:DI - path
+;	Destroys TmpExt, which must be free
+;---------------------------------------------------------------
+ChkSavedPath	PROC	NEAR	USES	AX DX SI DI
+		MOV	DL,DS:[DI]
+		SUB	DL,'A'-1
+		MOV	SI,OFFSET TmpExt
+		MOV	AH,47h
+		INT	21h
+		JNC	@@Exit
+		MOV	AH,19h
+		INT	21h
+		ADD	AL,'A'
+		STOSB
+		MOV	AX,'\:'
+		STOSW
+		MOV	AL,0
+		STOSB
+  @@Exit:	RET
+ChkSavedPath	ENDP
 
 ;---------------------------------------------------------------
 ;	Read extension file
