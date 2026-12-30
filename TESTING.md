@@ -38,10 +38,8 @@ make test                   # all of the above
 ## Per-version status
 
 * **VC 4.05** — kvikdos suite ✅, QEMU smoke ✅.
-* **VC 4.99.10** — kvikdos base groups ✅, QEMU smoke ✅. Editor
-  groups (`test_editor`, `test_deep_editors`, `test_gaps_editors`)
-  are excluded — 4.99 has no built-in editor; F4 invokes whatever
-  `VC.EXT` configures.
+* **VC 4.99.10** runs the base and editor groups with a patched copy of
+  kvikdos. Its test executables live under `build/tests/`.
 
 ## 4.99.10 quirks the harness branches on
 
