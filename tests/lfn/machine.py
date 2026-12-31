@@ -9,6 +9,7 @@ the test in H:\\WORK. The files are checked on the host, byte for byte.
 """
 import os
 from pathlib import Path
+import re
 import shutil
 import subprocess
 import tempfile
@@ -41,6 +42,7 @@ class Case:
         for file, data in dict(files).items():
             (self.work / file).write_bytes(data)
         self.output = ''
+        self.errors = ''
         self.floppy = None
 
     def run(self, *steps, start=True, finish=True, directory='h:\\work', before='', switches='', seconds=20):
@@ -59,17 +61,35 @@ class Case:
         script += steps
         if finish:
             script += [('type', '{F10}'), ('wait', '700'), ('type', '{ENTER}'), ('wait', '700'),
-                       ('type', 'cls{ENTER}mem /c > h:\\mem.txt{ENTER}echo all is{SPACE}well{ENTER}'), ('expect', 'all is well')]
+                       # The typed line must not contain the text we wait for.
+                       ('type', 'set state=well{ENTER}cls{ENTER}mem /c > h:\\mem.txt{ENTER}echo all is{SPACE}%state%{ENTER}'),
+                       ('expect', 'all is well')]
         command = [str(NEO_TEST), '--boot', 'C', '--seconds', str(seconds), '--disk', str(disk), '--share', str(self.base / 'share')]
         if self.floppy:
             command += ['--floppy', str(self.floppy)]
         for kind, text in script:
             command += ['--' + kind, str(text)]
-        result = subprocess.run(command, capture_output=True, text=True, errors='replace', timeout=170)
-        self.output += result.stdout + result.stderr
+        try:
+            result = subprocess.run(command, capture_output=True, text=True, errors='replace', timeout=170)
+        except subprocess.TimeoutExpired as error:
+            self.output += decode(error.stdout)
+            self.errors += decode(error.stderr)
+            raise AssertionError('no answer from neo-test in %d s' % error.timeout) from error
+        self.output += result.stdout
+        self.errors += result.stderr
         if result.returncode:
             raise AssertionError('the script failed')
+        if finish:
+            self.check_memory()
         return result.stdout
+
+    def check_memory(self):
+        """MEM could walk the memory blocks, and none of them belongs to VC."""
+        files = [path for path in (self.base / 'share').iterdir() if path.name.lower() == 'mem.txt']
+        assert files, 'mem /c wrote no file'
+        report = files[0].read_text(encoding='cp437')
+        assert 'largest executable program size' in report.lower(), 'mem /c failed: ' + report.strip()
+        assert not re.search(r'^\s*VC\s', report, re.MULTILINE), 'VC is still in memory'
 
     def make_floppy(self):
         """An empty disk of 360K as A:."""
@@ -88,6 +108,11 @@ class Case:
 
     def remove(self):
         shutil.rmtree(self.base, ignore_errors=True)
+
+
+def decode(data):
+    """The output in TimeoutExpired: None, or bytes even in text mode."""
+    return data.decode(errors='replace') if isinstance(data, bytes) else data or ''
 
 
 def scratch():

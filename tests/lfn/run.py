@@ -27,12 +27,15 @@ for file in sorted(Path(__file__).parent.glob('test_*.py')):
         name = '%s.%s' % (file.stem[5:], test.__name__)
         if not options.names or any(part in name for part in options.names):
             tests.append((name, test, files, folders))
+if not tests:
+    sys.exit('no test matches ' + ' '.join(options.names))
 
 
 def run(entry):
     name, test, files, folders = entry
-    case, start, failure = machine.Case(name, files, folders), time.time(), None
+    case, start, failure = None, time.time(), None
     try:
+        case = machine.Case(name, files, folders)
         test(case)
     except Exception as error:    # a failure of one test must not stop the others
         failure = '%s: %s' % (type(error).__name__, error)
@@ -42,10 +45,16 @@ def run(entry):
     return failure and (name, failure, case)
 
 
+def report(case):
+    if not case:
+        return 'the test did not start'
+    screen = '\n'.join(line for line in case.output.split('\n') if line.startswith(('MSDOS', '|')))
+    return '\n'.join(part for part in (screen or case.output, case.errors, 'files kept in %s' % case.base) if part)
+
+
 with ThreadPoolExecutor(options.j) as pool:
     failures = [failure for failure in pool.map(run, tests) if failure]
 for name, failure, case in failures:
-    print('\n=== %s: %s\n%s\nfiles kept in %s' % (
-        name, failure, '\n'.join(line for line in case.output.split('\n') if line.startswith(('MSDOS', '|'))), case.base))
+    print('\n=== %s: %s\n%s' % (name, failure, report(case)))
 print('%d passed, %d failed' % (len(tests) - len(failures), len(failures)))
 sys.exit(bool(failures))

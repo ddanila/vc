@@ -59,7 +59,8 @@ def find_text(case):
 def run_command(case):
     """The state survives a command: the panels come back where they were."""
     case.run(('type', '{DOWN}{DOWN}{ENTER}'), ('expect', 'Folder with spaces>'), ('type', 'echo x > made.txt{ENTER}'), ('wait', '1500'),
-             ('expect', 'made.txt'), ('expect', 'H:\\WORK\\Folder with spaces>'))
+             # After cls the key bar can only come from the redrawn screen of VC.
+             ('type', 'cls{ENTER}'), ('wait', '1500'), ('expect', '10Quit'), ('expect', 'H:\\WORK\\Folder with spaces>'))
     assert [name.lower() for name in case.names('Folder with spaces')] == ['made.txt']
 
 
