@@ -25,4 +25,4 @@ $(OUT)/VC.OVL: $(SRC)/VCOVL.ASM $(wildcard $(SRC)/*.INC) tools/check_segments.py
 
 .PHONY: test-lfn-4.99.10
 test-lfn-4.99.10: vc-4.99.10
-	python3 tests/lfn/run.py
+	VC_BUILD="$(CURDIR)/$(OUT)" python3 tests/lfn/run.py
