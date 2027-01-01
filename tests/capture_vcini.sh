@@ -157,5 +157,24 @@ mcopy -o -i "$BOOT_IMG" ::VC.INI "$OUT_FILE.tmp" 2>/dev/null || {
     echo "ERROR: VC.INI not found on the floppy after Shift-F9" >&2
     exit 1
 }
+# VC ran from the floppy, but the tests mount the fixtures as C:. Move both
+# panels there and correct the checksum in the last word: VC rejects the file
+# otherwise and silently runs with its built-in defaults.
+if [[ "$VERSION" == 4.99* ]]; then
+    python3 - "$OUT_FILE.tmp" <<'PY'
+import sys
+
+with open(sys.argv[1], "rb") as f:
+    data = f.read()
+body, stored = data[:-2], int.from_bytes(data[-2:], "little")
+if sum(body) & 0xFFFF != stored:
+    sys.exit("ERROR: unexpected checksum in the captured VC.INI")
+if body.count(b"A:\\\0") != 2:
+    sys.exit("ERROR: expected two panels on A:\\ in the captured VC.INI")
+body = body.replace(b"A:\\\0", b"C:\\\0")
+with open(sys.argv[1], "wb") as f:
+    f.write(body + (sum(body) & 0xFFFF).to_bytes(2, "little"))
+PY
+fi
 mv "$OUT_FILE.tmp" "$OUT_FILE"
 echo "==> wrote $(wc -c <"$OUT_FILE") bytes to $OUT_FILE"
