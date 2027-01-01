@@ -86,22 +86,17 @@ def save_as(case):
 
 
 @test()
-def new_file(case):
+def new_file(case, **options):
     case.run(('type', '{SHIFT-F4}'), ('expect', 'Edit the file'), ('type', 'Quite a new file.txt{ENTER}'), ('expect', 'New-file'),
              ('type', '{ENTER}'), ('expect', 'Free'), ('type', 'one{ENTER}two'), ('type', '{F2}'), PAUSE, ('type', '{ESC}'), PAUSE,
-             ('expect', '10Quit'))
+             ('expect', '10Quit'), **options)
     assert case.read('Quite a new file.txt') == b'one\r\ntwo'
 
 
 @test()
-def new_file_on_c(case):
-    """DOSLFN, which does the long names of C:, answers "path not found" for a file that does not exist."""
-    case.run(('type', '{SHIFT-F4}'), ('expect', 'Edit the file'), ('type', 'Quite a new file.txt{ENTER}'), ('expect', 'New-file'),
-             ('type', '{ENTER}'), ('expect', 'Free'), ('type', 'one{ENTER}two'), ('type', '{F2}'), PAUSE, ('type', '{ESC}'), PAUSE,
-             ('expect', '10Quit'), ('type', 'copy *.* h:\\work\\back.txt{ENTER}'), ('wait', '1500'),
-             before='md c:\\w{ENTER}', directory='c:\\w')
-    files = {name.upper(): name for name in case.names()}
-    assert case.read(files['BACK.TXT']).rstrip(b'\x1a') == b'one\r\ntwo'
+def new_file_error3(case):
+    """DOSLFN answers "path not found" for a file that does not exist."""
+    new_file(case, error3=True)
 
 
 @test()
