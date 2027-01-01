@@ -118,7 +118,7 @@ test-qemu-4.05:
 
 # Combined per-version targets and the catch-all.
 test-4.05: test-kvikdos-4.05 test-qemu-4.05
-test-4.99.10: test-kvikdos-4.99.10 test-qemu-4.99.10
+test-4.99.10: test-kvikdos-4.99.10 test-qemu-4.99.10 test-lfn-4.99.10
 test: test-4.05 test-4.99.10
 
 clean:

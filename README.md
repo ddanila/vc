@@ -32,7 +32,8 @@ What's added beyond master:
   version: a kvikdos suite that drives the built binaries through a soft
   8086 + DOS-syscall emulator (submodule pointing at the maintained
   [ddanila/kvikdos](https://github.com/ddanila/kvikdos) fork), and a QEMU
-  smoke test that boots real DOS with the same artifacts.
+  smoke test that boots real DOS with the same artifacts. For 4.99.10
+  there are also tests with long file names in QEMU.
 
 Local quick start:
 
@@ -45,14 +46,19 @@ cd vc
 
 Output lands in `build/<version>/`. The script uses local tools when available and otherwise runs the CI image in Docker.
 
+`make vc-4.99.10` writes to the same directory as `./build.sh 4.99.10` and
+skips files that are already up to date. To build and check with JWasm beside
+the TASM artifacts, use `make vc-4.99.10 OUT=build/4.99.10/native`.
+
 Testing the built artifacts:
 
 ```sh
-make test                  # both layers, both versions
+make test                  # everything, both versions
 make test-kvikdos-4.05     # kvikdos suite per version
 make test-kvikdos-4.99.10
 make test-qemu-4.05        # QEMU smoke per version
 make test-qemu-4.99.10
+make test-lfn-4.99.10      # long file names, on ddanila/msdos with LFN.EXE
 ```
 
 See `TESTING.md` for the current pass/fail state and the version-specific
@@ -70,10 +76,8 @@ in `build/4.99.10/` with the bundled JWasm and check the 64 KiB segment limits.
   of the emulator to clear carry after a successful DOS Get Current Directory call.
 - `make package-4.99.10` creates `build/vc49910.zip` including the help file,
   settings, menus, documentation and license.
-- `make test-lfn-4.99.10` runs the optional MS-DOS 7.1 tests against the
-  package. Set `NEO_TEST` to the neo-test executable and `NEODOS_DISK` to a
-  bootable MS-DOS 7.1 VHD with long filename support. Tests use copies of
-  the disk and need mtools for floppy tests. Missing inputs produce a skip.
+- `make test-lfn-4.99.10` tests the program and the package with long file
+  names, on ddanila/msdos with its `LFN.EXE`. See `TESTING.md`.
 
 ### Testing with ddanila/msdos
 
@@ -87,5 +91,5 @@ Python 3 and GNU coreutils on the host.
 
 QEMU boots the packaged release without a C: drive, checks the version and
 F1 help, creates an 8.3 file with Shift-F4, finds it with Alt-F7 and checks
-the saved bytes. This DOS target uses short names. Only the optional
-`test-lfn-4.99.10` suite requires the separate MS-DOS 7.1 environment.
+the saved bytes. This test uses short names; `test-lfn-4.99.10` covers
+long ones.
