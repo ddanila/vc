@@ -186,8 +186,8 @@ def command_afterwards(case):
 def disk_full(case):
     """384K do not fit on a floppy disk: the text must stay, and nothing of the file."""
     case.make_floppy()
-    edit(case, 'x{SHIFT-F2}', ('expect', 'Save this file as'), 'a:\\long file.txt{ENTER}', ('expect', 'There was an error writing the file'),
-         '{ENTER}', PAUSE, '{SHIFT-F2}h:\\work\\rescued copy.txt{ENTER}', ('wait', '1500'), '{ESC}')
+    edit(case, 'x{SHIFT-F2}', ('expect', 'Save this file as'), 'b:\\long file.txt{ENTER}', ('expect', 'There was an error writing the file'),
+         '{ENTER}', PAUSE, '{SHIFT-F2}c:\\work\\rescued copy.txt{ENTER}', ('wait', '1500'), '{ESC}')
     assert case.read('rescued copy.txt') == b'x' + case.read(NAME)
     assert case.floppy_files() == []
 
@@ -219,9 +219,5 @@ def state_in_memory(case):
 
 @test({'SHORT.TXT': TEXT})
 def without_long_names(case):
-    """On a disk of DOS with its driver for long names switched off."""
-    case.run(('expect', 'HAS IT'), *OPEN, ('type', 'x{F2}'), PAUSE, ('type', '{ESC}'), PAUSE, ('type', 'copy short.txt h:\\work\\back.txt{ENTER}'),
-             ('wait', '1500'), before='doslfn /u{ENTER}md c:\\w{ENTER}copy h:\\work\\short.txt c:\\w{ENTER}c:{ENTER}cls{ENTER}echo HAS{SPACE}IT{ENTER}',
-             directory='c:\\w')
-    files = {name.upper(): name for name in case.names()}
-    assert case.read(files['BACK.TXT']) == b'x' + TEXT
+    edit(case, 'x', *SAVE, long_names=False)
+    assert case.read('SHORT.TXT') == b'x' + TEXT

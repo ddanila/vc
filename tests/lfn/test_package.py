@@ -50,10 +50,13 @@ def lost_drive(case):
 def menus(case):
     """The menu, both submenus, and the way back."""
     unpack(case)
+    # MEM of ddanila/msdos does not know /P yet.
+    (case.work / 'MEM.BAT').write_bytes(b'@echo off\r\necho %1 %2>mem.out\r\npause\r\n')
     case.run(('type', '{F2}'), ('expect', 'Memory in use'), ('type', '{F1}'), ('expect', 'Pack selected files with LHA'),
              ('type', '{F10}'), ('expect', 'Format floppy disk'), ('type', '{F2}'), ('expect', 'Format A: 720 K'),
              ('type', '{F10}'), ('expect', 'Memory in use'), ('type', '{F3}'), ('expect', 'Press any key'), ('type', ' '), PAUSE,
              ('type', '{SPACE}'), PAUSE, ('type', '{ESC}'), PAUSE)
+    assert case.read('MEM.OUT').split() == [b'/c', b'/p'], case.read('MEM.OUT')
 
 
 def archives(case):

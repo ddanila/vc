@@ -13,8 +13,8 @@ REQUIREMENTS
   - an IBM PC or compatible
   - DOS 3.20 or later
   - for long file names, a DOS that provides them: a DOS box of
-    Windows 9x, or MS-DOS 7.1 with the DOSLFN driver. Elsewhere names
-    are 8.3, and everything else works.
+    Windows 9x, or a driver such as DOSLFN or LFN.EXE of ddanila/msdos.
+    Elsewhere names are 8.3, and everything else works.
 
 
 INSTALLATION
@@ -66,10 +66,10 @@ FIRST STEPS
 
 KNOWN GAPS
 
-  - Tested only in emulators, mostly with MS-DOS 7.1. Keep copies of
-    important files.
-  - Not tested: the mouse in the editor and in help, and keeping the
-    program in EMS while a command runs.
+  - Tested only in emulators, with ddanila/msdos on FAT12 and FAT16
+    disks. Keep copies of important files.
+  - Not tested: FAT32, Windows 9x and DOSLFN, the mouse in the editor
+    and in help, and keeping the program in EMS while a command runs.
   - "Screen saver..." in the menu does nothing.
   - There is no VCSETUP program, and the one of 4.05 does not fit.
   - The editor holds the file in conventional memory, which limits its

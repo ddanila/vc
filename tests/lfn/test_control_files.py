@@ -6,7 +6,7 @@ MENU, EXTENSION = '{F9}{LEFT}{LEFT}{DOWN}m', '{F9}{LEFT}{DOWN}x'
 
 
 def main_menu(case):
-    case.run(('type', MENU), ('expect', 'or a local user menu?'), ('type', '{ENTER}'), ('expect', 'Edit: H:\\VC\\VC.MNU'),
+    case.run(('type', MENU), ('expect', 'or a local user menu?'), ('type', '{ENTER}'), ('expect', '\\VC.MNU'),
              ('expect', 'User Menu Help'), ('expect', "' comment       Comment line"), ('expect', '!:   Drive letter'),
              ('type', 'a: Hello there{ENTER} echo menu > menu.txt{ENTER}{F2}'), PAUSE, ('type', '{ESC}'), PAUSE, ('type', '{F2}'),
              ('expect', 'A  Hello there'), ('type', 'a'), ('wait', '1500'))
