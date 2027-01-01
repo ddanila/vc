@@ -71,7 +71,7 @@ def archives(case):
                   ('type', key), ('wait', '1500')]
     case.run(('type', '{DOWN}'), *steps)
     for name, command in ('pkzip', r'-rp ALONGN~1\.zip @(\S+)'), ('arj', r'a -r ALONGN~1 !(\S+)'), ('lha', r'a -rx ALONGN~1 @(\S+)'):
-        got = case.read(name + '.out').decode()
+        got = case.read(name.upper() + '.OUT').decode()
         assert re.fullmatch(command + r'\s*', got, re.I), got
 
 
@@ -92,7 +92,7 @@ def zip_panel(case):
     (case.work / 'TEST.ARJ').write_bytes(b'')
     case.run(('type', '{END}{ENTER}'), ('expect', 'inside.txt'), ('type', '{HOME}{ENTER}'), ('expect', 'test.arj'),
              ('type', '{HOME}{END}{UP}{ENTER}'), ('wait', '1500'))
-    assert case.read('arj.out').lower().split() == [b'x', b'-v', b'test.arj'], case.read('arj.out')
+    assert case.read('ARJ.OUT').lower().split() == [b'x', b'-v', b'test.arj'], case.read('ARJ.OUT')
 
 
 TESTS = [(test, FILES, []) for test in (start, settings, lost_drive, menus, archives, view_and_edit, zip_panel)]
