@@ -32,7 +32,8 @@ What's added beyond master:
   version: a kvikdos suite that drives the built binaries through a soft
   8086 + DOS-syscall emulator (submodule pointing at the maintained
   [ddanila/kvikdos](https://github.com/ddanila/kvikdos) fork), and a QEMU
-  smoke test that boots real DOS with the same artifacts.
+  smoke test that boots real DOS with the same artifacts. For 4.99.10
+  there are also tests with long file names in QEMU.
 
 Local quick start:
 
@@ -48,11 +49,12 @@ Output lands in `build/<version>/`. The script uses local tools when available a
 Testing the built artifacts:
 
 ```sh
-make test                  # both layers, both versions
+make test                  # everything, both versions
 make test-kvikdos-4.05     # kvikdos suite per version
 make test-kvikdos-4.99.10
 make test-qemu-4.05        # QEMU smoke per version
 make test-qemu-4.99.10
+make test-lfn-4.99.10      # long file names, on ddanila/msdos with LFN.EXE
 ```
 
 See `TESTING.md` for the current pass/fail state and the version-specific

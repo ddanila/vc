@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run the tests under MS-DOS 7.1 (see machine.py), several machines at once.
+"""Run the tests with long file names (see machine.py), several machines at once.
 
     tests/lfn/run.py [-j N] [part of a name]...
 """
@@ -17,9 +17,7 @@ parser = argparse.ArgumentParser()
 parser.add_argument('-j', type=int, default=6)
 parser.add_argument('names', nargs='*')
 options = parser.parse_args()
-if machine.missing():
-    print('SKIP: tests under MS-DOS 7.1 need ' + ', '.join(machine.missing()))
-    sys.exit(0)
+machine.prepare()
 
 tests = []
 for file in sorted(Path(__file__).parent.glob('test_*.py')):
@@ -48,8 +46,7 @@ def run(entry):
 def report(case):
     if not case:
         return 'the test did not start'
-    screen = '\n'.join(line for line in case.output.split('\n') if line.startswith(('MSDOS', '|')))
-    return '\n'.join(part for part in (screen or case.output, case.errors, 'files kept in %s' % case.base) if part)
+    return '%sfiles kept in %s' % (case.output, case.base)
 
 
 with ThreadPoolExecutor(options.j) as pool:

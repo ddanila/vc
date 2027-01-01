@@ -1,38 +1,151 @@
-"""MS-DOS 7.1 with long file names, run without a window by neo-dos.
+"""MS-DOS with long file names: ddanila/msdos and its LFN.EXE, in QEMU.
 
-Every Case has a machine of its own: a copy of the installed disk as C:, and
-a folder of the host as H:, with Volkov Commander in H:\\VC and the files of
-the test in H:\\WORK. The files are checked on the host, byte for byte.
+Every Case has a machine of its own. DOS starts from a copy of the floppy, and
+C: is a new FAT16 disk with Volkov Commander in C:\\VC and the files of the
+test in C:\\WORK. mtools writes and reads that disk, so what the tests compare
+on the host does not depend on LFN.EXE.
 
-    NEO_TEST      the program neo-test, by default ../neo-dos/build/neo-test
-    NEODOS_DISK   the disk with MS-DOS, by default ~/.msdos/c.vhd; never written
+    DOS_IMAGE    the floppy, `make lfn-floppy` in ddanila/msdos; by default
+                 the released one, which is downloaded once
 """
+import hashlib
+import json
 import os
 from pathlib import Path
 import re
 import shutil
 import subprocess
 import tempfile
+import time
+import urllib.request
 
 ROOT = Path(__file__).resolve().parents[2]
-NEO_TEST = Path(os.environ.get('NEO_TEST', ROOT.parent / 'neo-dos/build/neo-test'))
-DISK = Path(os.environ.get('NEODOS_DISK', Path.home() / '.msdos/c.vhd'))
 BUILD = ROOT / 'build/4.99.10'
-PROMPT = 'Now you are in MS-DOS 7.10 prompt'
+IMAGE_URL = 'https://github.com/ddanila/msdos/releases/download/0.2/floppy-lfn.img'
+IMAGE_SHA256 = '098f37629c02d13c8626c45166da4cb59e5f3f76df7d99c28974e5b43f19657e'
+IMAGE = Path(os.environ.get('DOS_IMAGE') or ROOT / 'build/.cache/floppy-lfn.img')
+
+# The disk: one partition of 31 cylinders, 16 heads and 63 sectors.
+CYLINDERS, HEADS, SECTORS = 31, 16, 63
+PARTITION = SECTORS * 512
+
+CONFIG = 'DEVICE=A:\\HIMEM.SYS /TESTMEM:OFF\r\nDOS=HIGH\r\nFILES=30\r\n'
+AUTOEXEC = '@ECHO OFF\r\nPATH A:\\\r\nPROMPT $P$G\r\nLFN.EXE\r\nC:\r\nECHO DOS is ready\r\n'
+DONE = '@ECHO OFF\r\nCLS\r\nA:\\MEM /C > C:\\MEM.TXT\r\nECHO All is well\r\n'
+
+KEYS = {' ': 'spc', '\\': 'backslash', '.': 'dot', ',': 'comma', '/': 'slash', '-': 'minus', '=': 'equal', ';': 'semicolon',
+        "'": 'apostrophe', '[': 'bracket_left', ']': 'bracket_right', '`': 'grave_accent'}
+SHIFTED = dict(zip('~!@#$%^&*()_+{}|:"<>?', "`1234567890-=[]\\;',./"))
+NAMED = {'ENTER': 'ret', 'SPACE': 'spc', 'DEL': 'delete'}
 
 
-def missing():
-    """What the tests need and this computer does not have."""
-    return [str(path) for path in (NEO_TEST, DISK, BUILD / 'VC.COM', BUILD / 'VC.OVL') if not path.exists()]
+def prepare():
+    """Get the floppy, and stop if something is not here: a test that does not
+    run must not look like one that passed."""
+    missing = [tool for tool in ('qemu-system-i386', 'mcopy', 'mformat', 'mmd', 'mdir') if not shutil.which(tool)]
+    missing += [str(path) for path in (BUILD / 'VC.COM', BUILD / 'VC.OVL') if not path.exists()]
+    if os.environ.get('DOS_IMAGE'):
+        missing += [] if IMAGE.exists() else [str(IMAGE)]
+    elif not IMAGE.exists() or checksum(IMAGE) != IMAGE_SHA256:
+        download()
+    if missing:
+        raise SystemExit('the tests with long names need ' + ', '.join(missing))
+
+
+def checksum(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def download():
+    IMAGE.parent.mkdir(parents=True, exist_ok=True)
+    partial = IMAGE.with_suffix('.tmp')
+    with urllib.request.urlopen(IMAGE_URL, timeout=60) as source, open(partial, 'wb') as target:
+        shutil.copyfileobj(source, target)
+    if checksum(partial) != IMAGE_SHA256:
+        raise SystemExit('%s: wrong checksum of %s' % (partial, IMAGE_URL))
+    partial.replace(IMAGE)
+
+
+def mtools(*command, **options):
+    environment = dict(os.environ, MTOOLS_SKIP_CHECK='1')
+    environment.pop('MTOOLS_NO_VFAT', None)
+    return subprocess.run([str(part) for part in command], check=True, env=environment, stdout=subprocess.PIPE, **options).stdout
+
+
+def strokes(text):
+    """The keys for a text like 'Name{ENTER}{CTRL-PGDN}', each with its modifiers."""
+    for token in re.findall(r'\{[^}]+\}|.', text):
+        if len(token) > 1:
+            *modifiers, key = token[1:-1].split('-')
+            yield [modifier.lower() for modifier in modifiers] + [NAMED.get(key, key.lower())]
+        elif token in SHIFTED or token.isupper():
+            key = SHIFTED.get(token, token.lower())
+            yield ['shift', KEYS.get(key, key)]
+        else:
+            yield [KEYS.get(token, token)]
+
+
+class Machine:
+    """QEMU, controlled with QMP on its standard input and output."""
+
+    def __init__(self, folder, floppies):
+        self.folder = folder
+        drives = []
+        for floppy in floppies:
+            drives += ['-drive', 'if=floppy,format=raw,file=' + floppy]
+        self.log = open(folder / 'qemu.log', 'w')
+        self.process = subprocess.Popen(
+            ['qemu-system-i386', '-display', 'none', '-serial', 'none', '-monitor', 'none', '-nic', 'none', '-m', '8', '-boot', 'a',
+             *drives, '-drive', 'if=ide,format=raw,file=disk.img,cache=writethrough', '-qmp', 'stdio'],
+            cwd=folder, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=self.log, universal_newlines=True)
+        self.process.stdout.readline()    # the greeting
+        self.command('qmp_capabilities')
+
+    def command(self, name, **arguments):
+        try:
+            self.process.stdin.write(json.dumps({'execute': name, 'arguments': arguments}) + '\n')
+            self.process.stdin.flush()
+        except BrokenPipeError:
+            pass    # the loop below reports it
+        for line in self.process.stdout:
+            answer = json.loads(line)
+            if 'error' in answer:
+                raise AssertionError('QEMU: %s' % answer['error'])
+            if 'return' in answer:
+                return
+        raise AssertionError('QEMU stopped: ' + (self.folder / 'qemu.log').read_text())
+
+    def type(self, text):
+        for keys in strokes(text):
+            self.command('send-key', keys=[{'type': 'qcode', 'data': key} for key in keys], **{'hold-time': 20})
+            time.sleep(0.05)
+
+    def screen(self):
+        self.command('pmemsave', val=0xb8000, size=4000, filename='screen.bin')
+        data = (self.folder / 'screen.bin').read_bytes()
+        return ''.join('| %s\n' % data[row:row + 160:2].decode('cp437').rstrip() for row in range(0, 4000, 160))
+
+    def expect(self, text, seconds):
+        end = time.monotonic() + seconds
+        while text not in self.screen():
+            if time.monotonic() > end:
+                raise AssertionError('no answer in %d s' % seconds)
+            time.sleep(0.1)
+
+    def close(self):
+        self.process.kill()
+        self.process.wait()
+        self.log.close()
 
 
 class Case:
     def __init__(self, name, files=(), folders=()):
         self.name = name
         self.base = Path(tempfile.mkdtemp(prefix='vc-%s-' % name, dir=scratch()))
-        self.work = self.base / 'share/WORK'
+        self.disk = '%s@@%d' % (self.base / 'disk.img', PARTITION)
+        self.work = self.base / 'c/WORK'
         self.work.mkdir(parents=True)
-        self.vc = self.base / 'share/VC'
+        self.vc = self.base / 'c/VC'
         self.vc.mkdir()
         for program in ('VC.COM', 'VC.OVL', 'VC.HLP'):
             if (BUILD / program).exists():
@@ -42,63 +155,89 @@ class Case:
         for file, data in dict(files).items():
             (self.work / file).write_bytes(data)
         self.output = ''
-        self.errors = ''
         self.floppy = None
 
-    def run(self, *steps, start=True, finish=True, directory='h:\\work', before='', switches='', seconds=20):
+    def make_disks(self):
+        boot, disk = self.base / 'boot.img', self.base / 'disk.img'
+        shutil.copyfile(IMAGE, boot)
+        for name, text in ('CONFIG.SYS', CONFIG), ('AUTOEXEC.BAT', AUTOEXEC):
+            mtools('mcopy', '-o', '-i', boot, '-', '::' + name, input=text.encode())
+        sectors = CYLINDERS * HEADS * SECTORS
+        with open(disk, 'wb') as image:
+            image.truncate(sectors * 512)
+            image.seek(446)
+            image.write(bytes([0x80, 1, 1, 0, 4, HEADS - 1, SECTORS, CYLINDERS - 1]))
+            image.write(SECTORS.to_bytes(4, 'little') + (sectors - SECTORS).to_bytes(4, 'little'))
+            image.seek(510)
+            image.write(b'\x55\xaa')
+        mtools('mformat', '-i', self.disk, '-t', CYLINDERS, '-h', HEADS, '-n', SECTORS, '-H', SECTORS, '-c', 4, '::')
+        with open(disk, 'r+b') as image:
+            image.seek(PARTITION + 3)
+            image.write(b'MSDOS4.0')    # DOS trusts the parameters of the disk only with its own name
+        mtools('mcopy', '-i', self.disk, '-', '::DONE.BAT', input=DONE.encode())
+        for folder in self.vc, self.work:
+            mtools('mmd', '-i', self.disk, '::' + folder.name)
+            # VC shows the files in the order of the directory.
+            for path in sorted(folder.iterdir()):
+                mtools('mcopy', '-s', '-i', self.disk, path, '::' + folder.name)
+
+    def run(self, *steps, start=True, finish=True, directory='c:\\work', before='', switches='', seconds=20):
         """Steps are (kind, text): type, expect, screen, wait. With start, VC is
         started and its panels are on the screen; with finish, it must quit to
         a prompt that works, which shows that memory is in order. `before` is
         typed before VC is started with `switches`."""
-        disk = self.base / 'c.vhd'
-        # A clone costs nothing on APFS.
-        if subprocess.run(['cp', '-c', DISK, disk], capture_output=True).returncode:
-            shutil.copy(DISK, disk)
-        script = [('expect', PROMPT)]
+        # Many tests would pass with short names too.
+        script = [('expect', 'DOS is ready'), ('expect', 'Installing FAT long filename services')]
         if start:
-            script += [('type', 'cls{ENTER}%s%s{ENTER}cd %s{ENTER}h:\\vc\\vc%s{ENTER}' % (before, directory[:2], directory[2:], switches)),
-                       ('expect', '10Quit')]
+            script += [('type', 'cls{ENTER}%scd %s{ENTER}c:\\vc\\vc%s{ENTER}' % (before, directory, switches)), ('expect', '10Quit')]
         script += steps
         if finish:
             script += [('type', '{F10}'), ('wait', '700'), ('type', '{ENTER}'), ('wait', '700'),
-                       # The typed line must not contain the text we wait for.
-                       ('type', 'set state=well{ENTER}cls{ENTER}mem /c > h:\\mem.txt{ENTER}echo all is{SPACE}%state%{ENTER}'),
-                       ('expect', 'all is well')]
-        command = [str(NEO_TEST), '--boot', 'C', '--seconds', str(seconds), '--disk', str(disk), '--share', str(self.base / 'share')]
-        if self.floppy:
-            command += ['--floppy', str(self.floppy)]
-        for kind, text in script:
-            command += ['--' + kind, str(text)]
+                       ('type', 'c:\\done{ENTER}'), ('expect', 'All is well')]
+        self.make_disks()
+        machine = Machine(self.base, ['boot.img'] + (['b.img'] if self.floppy else []))
         try:
-            result = subprocess.run(command, capture_output=True, text=True, errors='replace', timeout=170)
-        except subprocess.TimeoutExpired as error:
-            self.output += decode(error.stdout)
-            self.errors += decode(error.stderr)
-            raise AssertionError('no answer from neo-test in %d s' % error.timeout) from error
-        self.output += result.stdout
-        self.errors += result.stderr
-        if result.returncode:
-            raise AssertionError('the script failed')
+            for kind, text in script:
+                try:
+                    self.step(machine, kind, text, seconds)
+                except AssertionError as error:
+                    if machine.process.poll() is None:
+                        self.output += 'SCREEN at the failure\n' + machine.screen()
+                    raise AssertionError('%s %r: %s' % (kind, text, error)) from error
+        finally:
+            machine.close()
+        shutil.rmtree(self.base / 'c')
+        (self.base / 'c').mkdir()
+        mtools('mcopy', '-s', '-n', '-i', self.disk, '::*', self.base / 'c')
         if finish:
             self.check_memory()
-        return result.stdout
+        return self.output
+
+    def step(self, machine, kind, text, seconds):
+        if kind == 'type':
+            machine.type(text)
+        elif kind == 'expect':
+            machine.expect(text, seconds)
+        elif kind == 'screen':
+            self.output += 'SCREEN %s\n%s' % (text, machine.screen())
+        elif kind == 'wait':
+            time.sleep(int(text) / 1000)
+        else:
+            raise ValueError('unknown step ' + kind)
 
     def check_memory(self):
         """MEM could walk the memory blocks, and none of them belongs to VC."""
-        files = [path for path in (self.base / 'share').iterdir() if path.name.lower() == 'mem.txt']
-        assert files, 'mem /c wrote no file'
-        report = files[0].read_text(encoding='cp437')
+        report = (self.base / 'c/MEM.TXT').read_text(encoding='cp437')
         assert 'largest executable program size' in report.lower(), 'mem /c failed: ' + report.strip()
         assert not re.search(r'^\s*VC\s', report, re.MULTILINE), 'VC is still in memory'
 
     def make_floppy(self):
-        """An empty disk of 360K as A:."""
-        self.floppy = self.base / 'a.img'
-        subprocess.run(['mformat', '-C', '-f', '360', '-i', self.floppy, '::'], check=True)
+        """An empty disk of 360K as B:."""
+        self.floppy = self.base / 'b.img'
+        mtools('mformat', '-C', '-f', '360', '-i', self.floppy, '::')
 
     def floppy_files(self):
-        result = subprocess.run(['mdir', '-b', '-i', self.floppy, '::'], capture_output=True, text=True)
-        return result.stdout.split()
+        return mtools('mdir', '-b', '-i', self.floppy, '::').decode().split()
 
     def names(self, folder='.'):
         return sorted(path.name for path in (self.work / folder).iterdir())
@@ -108,11 +247,6 @@ class Case:
 
     def remove(self):
         shutil.rmtree(self.base, ignore_errors=True)
-
-
-def decode(data):
-    """The output in TimeoutExpired: None, or bytes even in text mode."""
-    return data.decode(errors='replace') if isinstance(data, bytes) else data or ''
 
 
 def scratch():
