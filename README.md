@@ -46,6 +46,10 @@ cd vc
 
 Output lands in `build/<version>/`. The script uses local tools when available and otherwise runs the CI image in Docker.
 
+`make vc-4.99.10` writes to the same directory as `./build.sh 4.99.10` and
+skips files that are already up to date. To build and check with JWasm beside
+the TASM artifacts, use `make vc-4.99.10 OUT=build/4.99.10/native`.
+
 Testing the built artifacts:
 
 ```sh
