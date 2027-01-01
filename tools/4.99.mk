@@ -25,7 +25,7 @@ $(OUT)/VC.OVL: $(SRC)/VCOVL.ASM $(wildcard $(SRC)/*.INC) tools/check_segments.py
 
 .PHONY: test-lfn-4.99.10
 test-lfn-4.99.10: package-4.99.10
-	python3 tests/lfn/run.py
+	VC_BUILD="$(CURDIR)/$(OUT)" python3 tests/lfn/run.py
 
 # The emulator is built from a copy with our corrections: DOS clears the carry
 # flag when AH=47h succeeds, kvikdos leaves it as it was.
@@ -72,6 +72,8 @@ PACKAGE = build/vc49910.zip
 
 package-4.99.10: $(PACKAGE)
 
+# Always made again, because OUT may have changed. The same files give the same ZIP.
+.PHONY: $(PACKAGE)
 $(PACKAGE): $(OUT)/VC.COM $(OUT)/VC.OVL $(OUT)/VC.HLP $(SRC)/VCDATA.INC $(wildcard package/*) $(SRC)/LICENSE.TXT tools/package.py
 	python3 tools/package.py $(OUT) $@
 
