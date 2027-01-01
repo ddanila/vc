@@ -72,5 +72,7 @@ PACKAGE = build/vc49910.zip
 
 package-4.99.10: $(PACKAGE)
 
+# Always made again, because OUT may have changed. The same files give the same ZIP.
+.PHONY: $(PACKAGE)
 $(PACKAGE): $(OUT)/VC.COM $(OUT)/VC.OVL $(OUT)/VC.HLP $(SRC)/VCDATA.INC $(wildcard package/*) $(SRC)/LICENSE.TXT tools/package.py
 	python3 tools/package.py $(OUT) $@
