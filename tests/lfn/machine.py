@@ -181,7 +181,7 @@ class Case:
             # VC shows the files in the order of the directory.
             for path in sorted(folder.iterdir()):
                 mtools('mcopy', '-s', '-i', self.disk, path, '::' + folder.name)
-                if not os.access(path, os.W_OK):
+                if not path.stat().st_mode & 0o200:    # os.access() says yes to root
                     mtools('mattrib', '-i', self.disk, '+r', '::%s/%s' % (folder.name, path.name))
 
     def run(self, *steps, start=True, finish=True, directory='c:\\work', before='', switches='', long_names=True, seconds=20):

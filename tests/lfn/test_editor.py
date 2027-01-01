@@ -188,7 +188,7 @@ def session(case, switches, mode):
                    ('type', 'z{F2}'), PAUSE, ('type', '{ESC}'), PAUSE, ('expect', '10Quit'), switches=switches)
     assert (mode in out) if mode else ('Using' not in out)
     assert case.read(NAME) == b'x' + TEXT
-    assert case.read('made.txt') == b'zy \r\n'
+    assert case.read('MADE.TXT') == b'zy \r\n'
 
 
 @test()

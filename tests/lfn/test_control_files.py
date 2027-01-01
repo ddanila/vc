@@ -11,7 +11,7 @@ def main_menu(case):
              ('type', 'a: Hello there{ENTER} echo menu > menu.txt{ENTER}{F2}'), PAUSE, ('type', '{ESC}'), PAUSE, ('type', '{F2}'),
              ('expect', 'A  Hello there'), ('type', 'a'), ('wait', '1500'))
     assert (case.vc / 'VC.MNU').read_bytes() == b'a: Hello there\r\n echo menu > menu.txt\r\n'
-    assert case.read('menu.txt') == b'menu \r\n'
+    assert case.read('MENU.TXT') == b'menu \r\n'
 
 
 def local_menu(case):
