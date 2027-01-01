@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run the tests under MS-DOS 7.1 (see machine.py), several machines at once.
+"""Run the tests with long file names (see machine.py), several machines at once.
 
     tests/lfn/run.py [-j N] [part of a name]...
 """
@@ -17,9 +17,7 @@ parser = argparse.ArgumentParser()
 parser.add_argument('-j', type=int, default=6)
 parser.add_argument('names', nargs='*')
 options = parser.parse_args()
-if machine.missing():
-    print('SKIP: tests under MS-DOS 7.1 need ' + ', '.join(machine.missing()))
-    sys.exit(0)
+machine.prepare()
 
 tests = []
 for file in sorted(Path(__file__).parent.glob('test_*.py')):
@@ -27,12 +25,15 @@ for file in sorted(Path(__file__).parent.glob('test_*.py')):
         name = '%s.%s' % (file.stem[5:], test.__name__)
         if not options.names or any(part in name for part in options.names):
             tests.append((name, test, files, folders))
+if not tests:
+    sys.exit('no test matches ' + ' '.join(options.names))
 
 
 def run(entry):
     name, test, files, folders = entry
-    case, start, failure = machine.Case(name, files, folders), time.time(), None
+    case, start, failure = None, time.time(), None
     try:
+        case = machine.Case(name, files, folders)
         test(case)
     except Exception as error:    # a failure of one test must not stop the others
         failure = '%s: %s' % (type(error).__name__, error)
@@ -42,10 +43,15 @@ def run(entry):
     return failure and (name, failure, case)
 
 
+def report(case):
+    if not case:
+        return 'the test did not start'
+    return '%sfiles kept in %s' % (case.output, case.base)
+
+
 with ThreadPoolExecutor(options.j) as pool:
     failures = [failure for failure in pool.map(run, tests) if failure]
 for name, failure, case in failures:
-    print('\n=== %s: %s\n%s\nfiles kept in %s' % (
-        name, failure, '\n'.join(line for line in case.output.split('\n') if line.startswith(('MSDOS', '|'))), case.base))
+    print('\n=== %s: %s\n%s' % (name, failure, report(case)))
 print('%d passed, %d failed' % (len(tests) - len(failures), len(failures)))
 sys.exit(bool(failures))
