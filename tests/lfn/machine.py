@@ -20,7 +20,7 @@ import time
 import urllib.request
 
 ROOT = Path(__file__).resolve().parents[2]
-BUILD = ROOT / 'build/4.99.10'
+BUILD = Path(os.environ.get('VC_BUILD') or ROOT / 'build/4.99.10')
 PACKAGE = ROOT / 'build/vc49910.zip'
 IMAGE_URL = 'https://github.com/ddanila/msdos/releases/download/0.2/floppy-lfn.img'
 IMAGE_SHA256 = '098f37629c02d13c8626c45166da4cb59e5f3f76df7d99c28974e5b43f19657e'
