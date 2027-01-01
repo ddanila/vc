@@ -133,6 +133,10 @@ jobs:
         if: steps.skipcheck.outputs.skip != 'true'
         run: make test-qemu-${{ matrix.version }}
 
+      - name: Long names in QEMU (4.99.10)
+        if: matrix.version == '4.99.10' && steps.skipcheck.outputs.skip != 'true'
+        run: make test-lfn-4.99.10
+
       # Reached only if the smoke tests above passed: record this build as
       # the last green run so identical future builds can skip the suite.
       - name: Publish checksums to rolling release
