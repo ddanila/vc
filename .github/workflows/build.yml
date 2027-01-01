@@ -41,6 +41,11 @@ jobs:
           VC_BUILD_IN_CONTAINER: '1'
         run: ./build.sh ${{ matrix.version }}
 
+      # Separate directory: the TASM artifacts would otherwise look up to date.
+      - name: Build with JWasm and check segment sizes
+        if: matrix.version == '4.99.10'
+        run: make vc-4.99.10 OUT=build/4.99.10/native
+
       - name: Upload artifacts
         if: always()
         uses: actions/upload-artifact@v7
