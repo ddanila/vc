@@ -3554,17 +3554,18 @@ ReadFile	ENDP
 
 ;---------------------------------------------------------------
 ;	Check path from the setup file. When its drive does not exist,
-;	take the root of the current drive
+;	take the root of the current drive. The disk is not read: it may
+;	be absent, and VC does not handle critical errors yet
 ;		DS:DI - path
-;	Destroys TmpExt, which must be free
 ;---------------------------------------------------------------
-ChkSavedPath	PROC	NEAR	USES	AX DX SI DI
-		MOV	DL,DS:[DI]
-		SUB	DL,'A'-1
-		MOV	SI,OFFSET TmpExt
-		MOV	AH,47h
+ChkSavedPath	PROC	NEAR	USES	AX BX DX DI
+		MOV	BL,DS:[DI]
+		SUB	BL,'A'-1
+		MOV	AX,4409h
 		INT	21h
 		JNC	@@Exit
+		CMP	AX,WORD PTR 0Fh			; no such drive
+		JNE	@@Exit
 		MOV	AH,19h
 		INT	21h
 		ADD	AL,'A'
