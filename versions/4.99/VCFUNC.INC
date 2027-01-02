@@ -1472,8 +1472,12 @@ F27_06:		CMP	DS:Visible,0
 		CALL	NameOffset
 		CALL	KeybStat
 		TEST	AL,3
-		JZ	F27_07
-		MOV	SI,DI
+		JNZ	F27_13
+		OR	DL,DL			; A program at the start of the line
+		JNE	F27_07			; is a command, see F21_30
+		CALL	TstExe
+		JNC	F27_07
+F27_13:		MOV	SI,DI
 F27_07:		PUSH	SI
 		MOV	DI,OFFSET FileSymb2_S
 		CALL	ChkForSymb
