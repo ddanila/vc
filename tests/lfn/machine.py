@@ -30,7 +30,7 @@ CYLINDERS, HEADS, SECTORS = 31, 16, 63
 PARTITION = SECTORS * 512
 
 CONFIG = 'DEVICE=A:\\HIMEM.SYS /TESTMEM:OFF\r\nDOS=HIGH\r\nFILES=30\r\n'
-AUTOEXEC = '@ECHO OFF\r\nPATH A:\\\r\nPROMPT $P$G\r\nLFN.EXE\r\nC:\r\nECHO DOS is ready\r\n'
+AUTOEXEC = '@ECHO OFF\r\nPATH A:\\\r\nPROMPT $P$G\r\n%sC:\r\nECHO DOS is ready\r\n'
 DONE = '@ECHO OFF\r\nCLS\r\nA:\\MEM /C > C:\\MEM.TXT\r\nECHO All is well\r\n'
 
 KEYS = {' ': 'spc', '\\': 'backslash', '.': 'dot', ',': 'comma', '/': 'slash', '-': 'minus', '=': 'equal', ';': 'semicolon',
@@ -178,10 +178,10 @@ class Case:
         self.output = ''
         self.floppy = None
 
-    def make_disks(self):
+    def make_disks(self, long_names=True):
         boot, disk = self.base / 'boot.img', self.base / 'disk.img'
         shutil.copyfile(IMAGE, boot)
-        for name, text in ('CONFIG.SYS', CONFIG), ('AUTOEXEC.BAT', AUTOEXEC):
+        for name, text in ('CONFIG.SYS', CONFIG), ('AUTOEXEC.BAT', AUTOEXEC % ('LFN.EXE\r\n' if long_names else '')):
             mtools('mcopy', '-o', '-i', boot, '-', '::' + name, input=text.encode())
         sectors = CYLINDERS * HEADS * SECTORS
         with open(disk, 'wb') as image:
@@ -202,13 +202,16 @@ class Case:
             for path in sorted(folder.iterdir()):
                 mtools('mcopy', '-s', '-m', '-i', self.disk, path, '::' + folder.name)
 
-    def run(self, *steps, start=True, finish=True, directory='c:\\work', before='', switches='', seconds=20):
+    def run(self, *steps, start=True, finish=True, directory='c:\\work', before='', switches='', long_names=True, seconds=20):
         """Steps are (kind, text): type, expect, screen, click, eject, wait. With start, VC is
         started and its panels are on the screen; with finish, it must quit to
         a prompt that works, which shows that memory is in order. `before` is
-        typed before VC is started with `switches`."""
+        typed before VC is started with `switches`. Without long_names, DOS
+        has only 8.3 names."""
         # Many tests would pass with short names too.
-        script = [('expect', 'DOS is ready'), ('expect', 'Installing FAT long filename services')]
+        script = [('expect', 'DOS is ready')]
+        if long_names:
+            script += [('expect', 'Installing FAT long filename services')]
         if start:
             script += [('type', 'cls{ENTER}%scd %s{ENTER}c:\\vc\\vc%s{ENTER}' % (before, directory, switches)), ('expect', '10Quit')]
         script += steps
@@ -217,7 +220,7 @@ class Case:
                 script += [('expect', '2Menu')]
             script += [('type', '{F10}'), ('wait', '700'), ('type', '{ENTER}'), ('wait', '700'),
                        ('type', 'c:\\done{ENTER}'), ('expect', 'All is well')]
-        self.make_disks()
+        self.make_disks(long_names)
         machine = Machine(self.base, ['boot.img'] + (['b.img'] if self.floppy else []))
         try:
             for kind, text in script:
