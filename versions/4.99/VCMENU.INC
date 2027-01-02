@@ -226,7 +226,7 @@ Menu3_T		DW	F60_00			; Tree
 		DW	F11_00			; Panels on/off
 		DW	M52_01			; Compare directories
 		DW	0
-		DW	0	;M54_00		; Menu file edit...
+		DW	M54_00			; Menu file edit...
 Menu4_T		DW	M61_00			; General...
 		DW	M62_00			; Interface...
 		DW	M63_00			; Characters...
@@ -235,9 +235,9 @@ Menu4_T		DW	M61_00			; General...
 		DW	0	;M66_00		; Screen saver...
 		DW	M67_00			; Copy and Move...
 		DW	0
-		DW	0	;M69_00		; Extension file edit...
-		DW	0	;M70_00		; Viewer...
-		DW	0	;M71_00		; Editor...
+		DW	M69_00			; Extension file edit...
+		DW	M70_00			; Viewer...
+		DW	M71_00			; Editor...
 		DW	0
 		DW	M73_00			; Auto menus
 		DW	F16_00			; Key bar
@@ -2771,94 +2771,73 @@ M67_00:		PUSH	ES			; Copy options
 		CALL	Dialog
 		JMP	Func04
 
-COMMENT	|
-	.CONST
-ExFl_S	DB	' Extension File ',0
-MnLc1_S	DB	'Do you wish to edit the main,',0
-MnLc2_S	DB	'or a local ^I?',0
-UsMnu_S	DB	'user menu',0
-ExtFl_S	DB	'extension file',0
-MnLc3_S	DB	'Main',0FFh,3,'Local',0FFh,3,'Cancel',0
+		.CONST
+ExFl_S		DB	' Extension File ',0
+MnLoc1_S	DB	'Do you wish to edit the main,',0
+MnLoc2_S	DB	'or a local ^1C?',0
+UsMnu_S		DB	'user menu',0
+ExtFl_S		DB	'extension file',0
+MnLoc3_S	DB	'Main',0FFh,3,'Local',0FFh,3,'Cancel',0
 
-	.DATA
-MnLoc_P	DB	Box_C, BoxCu_C, BoxCu_C, 0
-	DB	4, 1
-	DW	OFFSET WinBuf
-	DW	TmpBuf
-	DB	0, 50
-	DW	OFFSET Var_S
-	DW	OFFSET MnLc1_S
-	DW	OFFSET MnLc2_S
-	DW	OFFSET MnLc3_S
-MnLoc_B	BOXHD	< MnLoc_P, 528h, 0, Dialog_K, Def_M, Default_H, 0 >
-	BOXMN	< w_Button, 0,0,0,0, 41Ch, TmpBuf, MnLoc_D >
-	DB	0
-MnLoc_D	DB	6, 0
-	DB	7, 7
-	DB	8,15
-	DB	0
+		.DATA
+MnLocMnu_T	DW	User_S, UsMnu_S
+MnLocExt_T	DW	ExFl_S, ExtFl_S
+MnLoc_P		DB	Box_C, BoxCu_C, BoxCu_C, 0
+		DW	Inc0_S
+		DW	MnLoc1_S
+		DW	MnLoc2_S
+		DW	MnLoc3_S
+		DW	0
+MnLoc_B		BOXHD	< MnLoc_P, 500h, 0, Dialog_K, Def_M, Default_H, 0 >
+		BOXMN	< w_Button, 0,0,0,0, 4F4h, MnLoc_D, 0 >
+		DB	0
+MnLoc_D		DB	6, 0
+		DB	7, 7
+		DB	8,15
+		DB	0
 
-	.CODE
-M54_00:	MOV	BX,OFFSET Menu_F	; Menu file edit
-	MOV	SI,OFFSET User_S
-	MOV	DX,OFFSET UsMnu_S
-	MOV	AL,EditMenu_H
-	JMP	M71_02
+		.CODE
+M54_00:		MOV	BX,OFFSET Menu_F	; Menu file edit
+		MOV	DX,OFFSET MnLocMnu_T
+		MOV	AL,EditMenu_H
+		JMP	M71_02
 
-M69_00:	MOV	BX,OFFSET Ext_F		; Extension file edit
-	MOV	AL,EditExt_H
-	JMP	M71_01
+M69_00:		MOV	BX,OFFSET Ext_F		; Extension file edit
+		MOV	AL,EditExt_H
+		JMP	M71_01
 
-M70_00:	MOV	BX,OFFSET ViewE_F	; Viewer file
-	MOV	AL,EditView_H
-	JMP	M71_01
+M70_00:		MOV	BX,OFFSET ViewE_F	; Viewer file
+		MOV	AL,EditView_H
+		JMP	M71_01
 
-M71_00:	MOV	BX,OFFSET EditE_F	; Editor file
-	MOV	AL,EditEdit_H
-M71_01:	MOV	SI,OFFSET ExFl_S
-	MOV	DX,OFFSET ExtFl_S
-M71_02:	MOV	ES:HlpPage,AL
-	PUSH	CX
-	MOV	AL,CL
-	CALL	PutMnu
-	PUSH	CS
-	POP	DS
-	MOV	DI,OFFSET TmpBuf
-	MOV	CX,80
-	REP	MOVSB
-	PUSH	ES
-	POP	DS
-	MOV	BP,OFFSET MnLoc_B
-	CALL	Dialog
-	CMP	AL,2
-	JB	M71_03
-	POP	CX
-	JMP	Func04
-M71_03:	PUSH	CS
-	POP	DS
-	MOV	SI,BX
-	MOV	DI,OFFSET TmpBuf
-	PUSH	DI
-	MOV	CX,13
-	PUSH	DI
-	REP	MOVSB
-	POP	DI
-	PUSH	ES
-	POP	DS
-	MOV	SI,BX
-	CMP	AL,0
-	JNE	M71_04
-	CALL	MainFil
-M71_04:	POP	SI
-	CALL	UpPathLowFname
-	MOV	DI,OFFSET SourceFile
-	MOV	CX,LenStr
-	REP	MOVSB
-	MOV	AL,0
-	STOSB
-	POP	AX
-	JMP	T00_01
-|
+M71_00:		MOV	BX,OFFSET EditE_F	; Editor file
+		MOV	AL,EditEdit_H
+M71_01:		MOV	DX,OFFSET MnLocExt_T
+M71_02:		PUSH	ES
+		POP	DS
+		MOV	DS:HlpPage,AL
+		MOV	BP,OFFSET MnLoc_B
+		CALL	Dialog
+		CMP	AL,2
+		JAE	M71_05
+		MOV	SI,BX
+		MOV	DI,OFFSET LineBuf1
+		PUSH	DI
+		CMP	AL,0
+		JE	M71_03
+		MOV	DS,CS:SubsSeg		; In the current directory
+		CALL	strcpy
+		PUSH	ES
+		POP	DS
+		JMP	M71_04
+M71_03:		CALL	MainFil
+M71_04:		POP	SI
+		MOV	DI,OFFSET SourceFile
+		MOV	CX,LenStrFull+2
+		CALL	SaveHistory
+		MOV	DS:ArcPathName,0
+		JMP	T00_00
+M71_05:		JMP	Func04
 
 M73_00:		MOV	BX,OFFSET AutoMnu	; Auto menus
 M73_01:		CALL	InvVar

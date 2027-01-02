@@ -33,6 +33,8 @@ SavEr_S		DB	"There was an error writing the file",0
 SavRO_S		DB	"Do you wish to save it anyway?",0
 SavEx_S		DB	"Do you wish to write over it?",0
 SavRO1_S	DB	"Save",0FFh,3,"Cancel",0
+ExtNew1_S	DB	"There is no room for a longer extension file.",0
+ExtNew2_S	DB	"It will be used when VC is started again.",0
 
 		.DATA
 Edit_T		DW	0009h, T03_00		; Tab
@@ -139,6 +141,16 @@ SavRO_P		DB	Err_C, ErInv_C, ErInv_C, 0
 SavRO_B		BOXHD	< SavRO_P, 900h, 0, Dialog_K, Def_M, Default_H, 1 >
 		BOXMN	< w_Button, 0,0,0,0, 5F8h, BigFi_D, 0 >
 		DB	0
+ExtNew_P	DB	Box_C, BoxCu_C, BoxCu_C, 0
+		DW	Inc0_S
+		DW	ExtNew1_S
+		DW	ExtNew2_S
+		DW	Ok_S
+		DW	0
+ExtNew_B	BOXHD	< ExtNew_P, 500h, 0, Dialog_K, Def_M, EditExt_H, 0 >
+		BOXMN	< w_Button, 0,0,0,0, 4FEh, OkMn_D, 0 >
+		DB	0
+EdHint_P	DB	HlpMn_C, HlpMn_C, HlpMn_C, HlpMn_C
 SavEx_P		DB	Err_C, ErInv_C, ErInv_C, 0
 		DW	Inc0_S
 		DW	CopyOver1_S
@@ -161,6 +173,28 @@ NewFi_D		DB	10, 0
 		DB	 0
 
 		.CODE
+; Hints below menu and extension files. Not in CONST, which is short of room.
+EdHint_S	DB	0B3h,"  !.!  Filename with extension",0
+		DB	0B3h,"  !:",0FFh,3,"Drive letter",0
+		DB	0B3h,"  !\",0FFh,3,"Path name",0
+		DB	0B3h,"  !!",0FFh,3,"!",0
+		DB	0B3h,"  !",0FFh,4,"Filename w/o extension",0
+		DB	0B3h,"  !@",0FFh,3,"File list",0
+EdHint1_S	DB	" User Menu Help ",0
+		DB	"File format for user defined menus:",0
+		DB	0
+		DB	"' comment",0FFh,7,"Comment line",0
+		DB	"m: Menu Label",0FFh,3,"Appears in the pop-up menu",0
+		DB	0FFh,5,"edit !.!",0FFh,3,"Any DOS command",0
+		DB	0FFh,5,"cls",0FFh,8,"Any additional commands",0
+EdHint2_S	DB	" Extension File Help ",0
+		DB	"Format of the extension file:",0
+		DB	0
+		DB	"' comment",0FFh,10,"Comment line",0
+		DB	"txt: edit !.!",0FFh,6,"Any DOS command",0
+		DB	" ",1Eh,0FFh,3,"cls",0FFh,11,"Any additional commands",0
+		DB	" ",0C0h,0FFh,80h+16,0C4h," File extension",0
+
 ;---------------------------------------------------------------
 ;	Edit SourceFile
 ;		   AL - menu (T00_01)
@@ -181,6 +215,7 @@ T00_02:		PUSH	ES
 		MOV	DS:MouseWin,0
 		MOV	DS:MouseCmd,0
 		CALL	PutMnu
+		CALL	T64_00			; Menu or extension file ?
 		MOV	DX,OFFSET ReadEdit_T
 		MOV	BX,500h
 		MOV	BP,OFFSET ReadFile_P
@@ -223,6 +258,8 @@ T00_03:		CALL	ChgDisk
 		MOV	BP,OFFSET FndEr_B
 		CMP	AX,WORD PTR 2
 		JNE	T00_04
+		CMP	DS:EdHelp,0
+		JNZ	T00_12
 		MOV	BP,OFFSET NewFi_B
 		CALL	Dialog
 		JNE	T00_05
@@ -356,6 +393,10 @@ T00_13:		MOV	AL,DS:Clock
 		CALL	Window
 		MOV	AL,1
 T00_14:		MOV	DS:EdStat,AL
+		CMP	DS:EdHelp,0
+		JE	T00_16
+		CALL	T76_00
+T00_16:
 		XOR	AX,AX			; Init vars
 		MOV	DS:Quote,AL
 		MOV	DS:EdWrite,AL
@@ -1639,6 +1680,7 @@ T34_03:		CALL	T80_00
 		JC	T34_01
 		MOV	DS:EdChng,0
 		MOV	DS:EdArc,0
+		CALL	T81_00
 		CMP	DS:EdQuit,0
 		JNZ	T35_02
 T34_01:		CMP	DS:EdStat,0
@@ -1663,6 +1705,7 @@ T35_01:		MOV	DS:EdQuit,1		; Shift F10 - save & quit
 		JNZ	T33_01
 		CALL	T80_00
 		JC	T34_02
+		CALL	T81_00
 T35_02:		CALL	HidCur
 		MOV	CX,DS:EdShape
 		MOV	AH,1
@@ -2196,14 +2239,6 @@ T63_01:		CMP	DX,ES:EdLen.Hi
 T63_02:		CMC
 		RETN
 
-T64_00:			; Compare strings
-		PUSH	DI
-		PUSH	CX
-		REPE	CMPSB
-		POP	CX
-		POP	DI
-		RETN
-
 ;---------------------------------------------------------------
 ;	Clear line #AL of the window
 ;	Return:	   DI - its offset in ScreenBuf
@@ -2528,6 +2563,245 @@ T75_00:		PUSH	BX
 		POP	BX
 		MOV	CX,5
 		JMP	EdPutN
+
+;---------------------------------------------------------------
+;	Find out if SourceFile is a menu or extension file, and
+;	leave room for the hints
+;---------------------------------------------------------------
+T64_00:		MOV	DS:EdHelp,0
+		CMP	DS:EdSize.X,80
+		JB	T64_02
+		CMP	DS:EdSize.Y,20
+		JB	T64_02
+		MOV	SI,OFFSET SourceFile
+		CALL	CutPath
+		MOV	DI,SI
+		MOV	BL,1
+		MOV	SI,OFFSET Menu_F
+		CALL	T65_00
+		JE	T64_01
+		INC	BX
+		MOV	SI,OFFSET Ext_F
+		CALL	T65_00
+		JE	T64_01
+		MOV	SI,OFFSET ViewE_F
+		CALL	T65_00
+		JE	T64_01
+		MOV	SI,OFFSET EditE_F
+		CALL	T65_00
+		JNE	T64_02
+T64_01:		MOV	DS:EdHelp,BL
+		SUB	DS:EdSize.Y,10
+T64_02:		RETN
+
+;---------------------------------------------------------------
+;	Compare names, upper and lower case are the same
+;		CS:SI - in Dgroup
+;		ES:DI
+;---------------------------------------------------------------
+T65_00:		PUSH	DS
+		PUSH	DI
+		MOV	DS,CS:SubsSeg
+T65_01:		LODSB
+		CALL	UpCase
+		MOV	AH,AL
+		MOV	AL,ES:[DI]
+		INC	DI
+		CALL	UpCase
+		CMP	AL,AH
+		JNE	T65_02
+		CMP	AL,0
+		JNE	T65_01
+T65_02:		POP	DI
+		POP	DS
+		RETN
+
+;---------------------------------------------------------------
+;	Hints for menu and extension files, in the left 80 columns
+;---------------------------------------------------------------
+T76_00:		MOV	CX,10
+		MOV	AL,DS:EdSize.Y
+T76_02:		PUSH	CX
+		CALL	T70_00
+		POP	CX
+		INC	AX
+		LOOP	T76_02
+		MOV	BX,DS:EdBase
+		ADD	BH,DS:EdSize.Y
+		PUSH	BX
+		MOV	AL,0DCh			; Lower half block
+		CALL	T76_10
+		INC	BH
+		MOV	AH,HlpMn_C
+		CALL	Color
+		MOV	CX,1
+		MOV	DX,76
+		MOV	DI,6
+		CALL	BoxDubl
+		MOV	AL,0DFh			; Upper half block
+		CALL	T76_10
+		POP	BX
+		PUSH	BX
+		MOV	SI,OFFSET EdHint1_S
+		CMP	DS:EdHelp,1
+		JE	T76_01
+		MOV	SI,OFFSET EdHint2_S
+T76_01:		PUSH	CS
+		POP	DS
+		MOV	BP,OFFSET EdHint_P
+		INC	BH
+		MOV	BL,40
+		CALL	CntLine
+		INC	BH
+		MOV	BL,3
+		CALL	T76_20
+		MOV	SI,OFFSET EdHint_S
+		MOV	BL,46
+		CALL	T76_20
+		PUSH	ES
+		POP	DS
+		POP	BX
+		MOV	DL,DS:EdSize.X
+		MOV	DH,10
+		JMP	T76_30
+
+T76_10:		MOV	AH,HlBrd_C		; Line of characters AL
+		CALL	Color
+		MOV	CX,80
+		PUSH	ES
+		CALL	BasAdr
+		REP	STOSW
+		POP	ES
+		RETN
+
+T76_20:		PUSH	BX			; Six lines of text
+		MOV	CX,6
+T76_21:		MOV	AL,76			; Limit, 0FFh would only count
+		CALL	NgLine
+		INC	BH
+		LOOP	T76_21
+		POP	BX
+		RETN
+
+T76_30:		CALL	Window
+		RETN
+
+;---------------------------------------------------------------
+;	If the main extension file was saved, use it at once
+;---------------------------------------------------------------
+T81_00:		CMP	DS:EdHelp,2
+		JNE	T81_03
+		MOV	SI,OFFSET Ext_F
+		MOV	DI,OFFSET LineBuf3
+		PUSH	DI
+		CALL	MainFil
+		POP	SI
+		MOV	DI,OFFSET LineBuf1
+		CALL	TrueName
+		JC	T81_03
+		MOV	SI,OFFSET SourceFile
+		MOV	DI,OFFSET LineBuf2
+		CALL	TrueName
+		JC	T81_03
+		CALL	StrLen
+		MOV	SI,OFFSET LineBuf1
+		REPE	CMPSB
+		JNE	T81_03
+		MOV	DI,OFFSET MainExt
+		MOV	CX,DS:ArchPoint
+		SUB	CX,DI
+		JBE	T81_03
+		CMP	DS:EdLen.Hi,0
+		JNE	T81_02
+		MOV	DL,0			; Is there room for it ?
+		CALL	T82_00
+		CMP	BX,CX
+		JA	T81_02
+		MOV	DL,1
+		CALL	T82_00
+		SUB	CX,BX			; Fill up the old place
+		ADD	DI,BX
+		MOV	AL,1Ah
+		REP	STOSB
+		RETN
+T81_02:		MOV	DX,OFFSET ReadEdit_T
+		MOV	BP,OFFSET ExtNew_B
+		CALL	Dialog
+T81_03:		RETN
+
+;---------------------------------------------------------------
+;	Copy the text as ReadExt in VC.ASM does: without comments
+;	and empty lines, a tab for an indent, 1Ah at the end
+;		ES:DI - buffer
+;		   DL - 0 = only count
+;	Return:	   BX - length
+;---------------------------------------------------------------
+T82_00:		PUSH	CX
+		PUSH	DS
+		MOV	CX,ES:EdLen.Lo
+		MOV	DS,ES:EdSeg
+		XOR	SI,SI
+		XOR	BX,BX
+T82_01:		CALL	T82_10			; Begin of a line
+		CMP	AL,13
+		JE	T82_01
+		CMP	AL,10
+		JE	T82_01
+		CMP	AL,1Ah
+		JE	T82_07
+		CMP	AL,"'"
+		JNE	T82_04
+T82_03:		CALL	T82_10			; Comment
+		CMP	AL,13
+		JE	T82_01
+		CMP	AL,10
+		JE	T82_01
+		CMP	AL,1Ah
+		JNE	T82_03
+		JMP	T82_07
+T82_04:		CMP	AL,' '
+		JE	T82_05
+		CMP	AL,9
+		JNE	T82_06
+T82_05:		CALL	T82_10			; Indent
+		CMP	AL,' '
+		JE	T82_05
+		CMP	AL,9
+		JE	T82_05
+		CMP	AL,13
+		JE	T82_01
+		CMP	AL,10
+		JE	T82_01
+		CMP	AL,1Ah
+		JE	T82_07
+		MOV	AH,AL
+		MOV	AL,9
+		CALL	T82_20
+		MOV	AL,AH
+T82_06:		CALL	T82_20
+		CMP	AL,13
+		JE	T82_01
+		CMP	AL,10
+		JE	T82_01
+		CALL	T82_10
+		CMP	AL,1Ah
+		JNE	T82_06
+T82_07:		CALL	T82_20
+		POP	DS
+		POP	CX
+		RETN
+
+T82_10:		MOV	AL,1Ah			; Next character
+		JCXZ	T82_11
+		DEC	CX
+		LODSB
+T82_11:		RETN
+
+T82_20:		OR	DL,DL			; Put character
+		JZ	T82_21
+		MOV	ES:[BX+DI],AL
+T82_21:		INC	BX
+		RETN
 
 ;---------------------------------------------------------------
 ;	Free space for the text
