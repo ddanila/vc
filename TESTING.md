@@ -30,7 +30,7 @@ All run from the same top-level `Makefile`.
   `../msdos/out/floppy.img` when available. Set `DOS_IMAGE` to override it.
 * `tests/lfn/` — the tests with long names. `machine.py` downloads a
   released DOS floppy with a fixed checksum. Set `DOS_IMAGE` to use
-  another, such as `out/floppy-lfn.img` from `make lfn-floppy` in
+  another, such as `out/floppy-extras.img` from `make extras-floppy` in
   ddanila/msdos. They need QEMU and mtools.
 * `.github/workflows/e2e.yml` — CI matrix that builds, runs all
   layers, and uploads artifacts per version.
