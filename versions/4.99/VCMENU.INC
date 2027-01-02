@@ -1850,9 +1850,11 @@ F69_13:		AND	AL,7Fh
 		DEC	AX
 		MOV	CL,4
 		SHR	AX,CL
-		ADD	BX,AX
-		SHR	BX,1
-		SHR	BX,1
+		ADD	AX,BX			; The room is for 5 screens
+		XOR	DX,DX
+		MOV	BX,5
+		DIV	BX
+		XCHG	AX,BX
 		POP	AX
 		MOV	DX,AX
 		MUL	AH
@@ -1951,6 +1953,7 @@ F69_20:		MOV	BX,DS
 		POP	ES
 		MOV	DS:UserScreen,DX
 		ADD	DX,AX
+		ADD	DX,AX			; 3 screens for windows
 		ADD	DX,AX
 		ADD	DX,AX
 		MOV	DS:WindowsPoint,DX
@@ -1988,15 +1991,17 @@ F69_30		PROC	NEAR	USES	AX BX CX DX
   @@Exit:	RET
 F69_30		ENDP
 
-F69_31		PROC	NEAR			; Size of screen buffer
+F69_31		PROC	NEAR			; Size of screen buffers
 		MUL	AH
 		ADD	AX,AX
 		DEC	AX
 		MOV	CL,4
 		SHR	AX,CL
 		INC	AX
+		MOV	CX,AX
 		SHL	AX,1
 		SHL	AX,1
+		ADD	AX,CX
 		RET
 F69_31		ENDP
 

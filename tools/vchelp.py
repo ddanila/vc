@@ -109,8 +109,9 @@ def main():
                     topics.append((line[4:], []))
                 else:
                     topics[-1][1].append(line)
+        guide = write(sys.argv[3], COPYRIGHT, topics)    # Before the file is made: this finds the errors
         with open(sys.argv[4], 'wb') as out:
-            out.write(write(sys.argv[3], COPYRIGHT, topics))
+            out.write(guide)
     else:
         sys.exit(__doc__)
 

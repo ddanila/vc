@@ -4,6 +4,8 @@ import re
 import machine
 
 PAUSE = ('wait', '500')
+COPY = 'The Copy command allows you'
+SEARCH = 'This command searches the current'
 FILES = {'A long name.txt': b'hello\r\n'}
 
 
@@ -66,4 +68,33 @@ def other_version(case):
     case.run(('type', '{F1}'), ('expect', "Can't read the help file"), ('type', '{ENTER}'), PAUSE)
 
 
-TESTS = [(test, FILES, []) for test in (panels, index, dialogs, everything, missing, other_version)]
+def topic_after_another_window(case):
+    """The topic is the one of the dialog again when a window over it was closed."""
+    case.run(('type', '{END}{F5}'), ('expect', 'Copy "'), ('type', '{F10}'), ('expect', 'Choose Directory'), ('type', '{ESC}'), PAUSE,
+             ('type', '{F1}'), ('expect', COPY), ('type', '{ESC}'), PAUSE, ('type', '{ESC}'), PAUSE,
+             *FIND, ('type', '{F3}'), ('expect', 'View: '), ('type', '{ESC}'), PAUSE,
+             ('type', '{F1}'), ('expect', SEARCH), ('type', '{ESC}'), PAUSE, ('type', '{F10}'), PAUSE)
+
+
+def many_windows(case):
+    """Find file, the viewer and help on 50 lines: all fit, and the screen of DOS stays as it was."""
+    out = case.run(('type', '{ALT-F9}'), ('wait', '1500'), ('type', '{CTRL-O}'), PAUSE, ('screen', 'before'), ('type', '{CTRL-O}'), PAUSE,
+                   *FIND, ('type', '{F3}'), ('expect', 'View: '), ('type', '{F1}'), ('expect', 'View (1/2)'), ('type', '{ESC}'), PAUSE,
+                   ('type', '{ESC}'), PAUSE, ('type', '{F10}'), PAUSE, ('type', '{CTRL-O}'), PAUSE, ('screen', 'after'),
+                   ('type', '{CTRL-O}'), PAUSE)
+    before, after = (re.split(r'^(?!\|)', part, flags=re.MULTILINE)[0] for part in re.split(r'SCREEN \w+\n', out)[1:3])
+    assert before.count('\n') == 50 and before == after
+
+
+def during_search(case):
+    """Find file waits while help is on the screen, and goes on after it."""
+    out = case.run(('type', '{ALT-F7}'), ('expect', 'Containing'), ('type', '*.*{TAB}not there{ENTER}{F1}'), ('expect', SEARCH),
+                   ('screen', 'early'), ('wait', '3000'), ('screen', 'late'), ('type', '{ESC}'), ('expect', '0 files and 0 directories'),
+                   ('type', '{F10}'), PAUSE)
+    early, late = re.split(r'SCREEN \w+\n', out)[1:3]
+    assert early == late[:len(early)]
+
+
+FIND = [('type', '{ALT-F7}'), ('expect', 'Containing'), ('type', 'A long*{ENTER}'), ('expect', '1 file and 0 directories')]
+TESTS = [(test, FILES, []) for test in (panels, index, dialogs, everything, missing, other_version, topic_after_another_window, many_windows)]
+TESTS.append((during_search, {'Big file %d.bin' % i: bytes(1 << 20) for i in range(8)}, []))

@@ -67,7 +67,11 @@ Help		PROC	FAR	USES	AX BX CX DX SI DI DS ES
 		MOV	AH,DS:BlockCritErrBox
 		PUSH	AX
 		MOV	DS:BlockCritErrBox,1
+		XOR	AX,AX			; Find file waits
+		XCHG	AX,DS:TaskStack
+		PUSH	AX
 		CALL	HelpRun
+		POP	DS:TaskStack
 		POP	AX
 		MOV	DS:HlpPage,AL
 		MOV	DS:BlockCritErrBox,AH
