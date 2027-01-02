@@ -5,7 +5,7 @@ C: is a new FAT16 disk with Volkov Commander in C:\\VC and the files of the
 test in C:\\WORK. mtools writes and reads that disk, so what the tests compare
 on the host does not depend on LFN.EXE.
 
-    DOS_IMAGE    the floppy, `make lfn-floppy` in ddanila/msdos; by default
+    DOS_IMAGE    the floppy, `make extras-floppy` in ddanila/msdos; by default
                  the released one, which is downloaded once
 """
 import hashlib
@@ -22,9 +22,9 @@ import urllib.request
 ROOT = Path(__file__).resolve().parents[2]
 BUILD = Path(os.environ.get('VC_BUILD') or ROOT / 'build/4.99.10')
 PACKAGE = ROOT / 'build/vc49910.zip'
-IMAGE_URL = 'https://github.com/ddanila/msdos/releases/download/0.2/floppy-lfn.img'
-IMAGE_SHA256 = '098f37629c02d13c8626c45166da4cb59e5f3f76df7d99c28974e5b43f19657e'
-IMAGE = Path(os.environ.get('DOS_IMAGE') or ROOT / 'build/.cache/floppy-lfn.img')
+IMAGE_URL = 'https://github.com/ddanila/msdos/releases/download/0.3/floppy-extras.img'
+IMAGE_SHA256 = '2f1b5d714d47e219f884c053267012cb8ba3387bae1e7cc514d084fd95b582a2'
+IMAGE = Path(os.environ.get('DOS_IMAGE') or ROOT / 'build/.cache/floppy-extras.img')
 
 # The disk: one partition of 31 cylinders, 16 heads and 63 sectors.
 CYLINDERS, HEADS, SECTORS = 31, 16, 63
@@ -121,6 +121,27 @@ class Machine:
             self.command('send-key', keys=[{'type': 'qcode', 'data': key} for key in keys], **{'hold-time': 20})
             time.sleep(0.05)
 
+    def click(self, text, column):
+        """Click on the screen, `column` characters into the first place with this text."""
+        for row, line in enumerate(self.screen().splitlines()):
+            if text in line:
+                break
+        else:
+            raise AssertionError('not on the screen')
+        # To the corner first; then 8 steps of the mouse are a column, and 16 a row.
+        moves = [(-120, -120)] * 8
+        x, y = (line.index(text) - 2 + column) * 8 + 4, row * 16 + 8
+        while x or y:
+            moves.append((min(x, 100), min(y, 100)))
+            x, y = x - moves[-1][0], y - moves[-1][1]
+        for x, y in moves:
+            self.command('input-send-event', events=[{'type': 'rel', 'data': {'axis': 'x', 'value': x}},
+                                                     {'type': 'rel', 'data': {'axis': 'y', 'value': y}}])
+            time.sleep(0.05)
+        for down in True, False:
+            self.command('input-send-event', events=[{'type': 'btn', 'data': {'down': down, 'button': 'left'}}])
+            time.sleep(0.15)
+
     def screen(self):
         self.command('pmemsave', val=0xb8000, size=4000, filename='screen.bin')
         data = (self.folder / 'screen.bin').read_bytes()
@@ -180,7 +201,7 @@ class Case:
             mtools('mmd', '-i', self.disk, '::' + folder.name)
             # VC shows the files in the order of the directory.
             for path in sorted(folder.iterdir()):
-                mtools('mcopy', '-s', '-i', self.disk, path, '::' + folder.name)
+                mtools('mcopy', '-s', '-m', '-i', self.disk, path, '::' + folder.name)
                 if not path.stat().st_mode & 0o200:    # os.access() says yes to root
                     mtools('mattrib', '-i', self.disk, '+r', '::%s/%s' % (folder.name, path.name))
 
@@ -196,6 +217,8 @@ class Case:
             script += [('type', 'cls{ENTER}%scd %s{ENTER}c:\\vc\\vc%s{ENTER}' % (before, directory, switches)), ('expect', '10Quit')]
         script += steps
         if finish:
+            if start:    # the keys of the panels come back when VC is done
+                script += [('expect', '2Menu')]
             script += [('type', '{F10}'), ('wait', '700'), ('type', '{ENTER}'), ('wait', '700'),
                        ('type', 'c:\\done{ENTER}'), ('expect', 'All is well')]
         self.make_disks(long_names)
@@ -224,6 +247,8 @@ class Case:
             machine.expect(text, seconds)
         elif kind == 'screen':
             self.output += 'SCREEN %s\n%s' % (text, machine.screen())
+        elif kind == 'click':
+            machine.click(*text)
         elif kind == 'wait':
             time.sleep(int(text) / 1000)
         else:
@@ -242,6 +267,12 @@ class Case:
 
     def floppy_files(self):
         return mtools('mdir', '-b', '-i', self.floppy, '::').decode().split()
+
+    def dates(self, folder):
+        """{name: (date, time)} of a folder on the disk."""
+        listing = mtools('mdir', '-i', self.disk, '::WORK/' + folder).decode('cp437')
+        return {name: (date, clock) for date, clock, name in
+                re.findall(r'(\d{4}-\d\d-\d\d) +(\d+:\d\d) +(\S.*?) *$', listing, re.MULTILINE)}
 
     def names(self, folder='.'):
         return sorted(path.name for path in (self.work / folder).iterdir())
