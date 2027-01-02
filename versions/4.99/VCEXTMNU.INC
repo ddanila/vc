@@ -278,6 +278,11 @@ F34_17:		PUSH	BX
 		CALL	CntLine
 		POP	BX
 		MOV	ES:ArcPathName,0	; It may be left from a viewed file
+		MOV	AL,0
+		CMP	ES:DirInfoNumb,0FFFFh
+		JE	F34_18
+		MOV	AL,2			; Extracted for the Info panel
+F34_18:		MOV	ES:EdArc,AL
 		MOV	AL,Fls_M
 		JMP	T00_02
 F34_20:		MOV	BP,AX			; View in archive
