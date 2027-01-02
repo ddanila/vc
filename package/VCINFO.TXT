@@ -53,6 +53,11 @@ them the short name of the file, and !~@ a list with short names. !.!
 and !@ give long names where there are any; put quotes around "!.!"
 because of the spaces.
 
+Menus and .EXT files of 4.05 work, with one change: write %% for every
+%, for example "for %%f in (*.bak) do ...". A single % now means the
+other panel: %.% is the file there, as !.! is in the current panel.
+The list of !@ is now VCLIST.000, not vc.lst.
+
 
 FIRST STEPS
 
