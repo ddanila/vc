@@ -70,7 +70,7 @@ def other_version(case):
 
 def topic_after_another_window(case):
     """The topic is the one of the dialog again when a window over it was closed."""
-    case.run(('type', '{END}{F5}'), ('expect', 'Copy "'), ('type', '{F10}'), ('expect', 'Choose Directory'), ('type', '{ESC}'), PAUSE,
+    case.run(('type', '{END}{F5}'), ('expect', 'Copy "'), ('type', '{F10}'), *TREE, PAUSE, ('type', '{ESC}'), PAUSE,
              ('type', '{F1}'), ('expect', COPY), ('type', '{ESC}'), PAUSE, ('type', '{ESC}'), PAUSE,
              *FIND, ('type', '{F3}'), ('expect', 'View: '), ('type', '{ESC}'), PAUSE,
              ('type', '{F1}'), ('expect', SEARCH), ('type', '{ESC}'), PAUSE, ('type', '{F10}'), PAUSE)
@@ -95,6 +95,8 @@ def during_search(case):
     assert early == late[:len(early)]
 
 
+# Esc only stops the reading of the tree: wait for its end.
+TREE = [('expect', 'Choose Directory'), ('expect', '└─ WORK'), ('expect', '║ C:\\WORK '), ('expect', 'Speed search:')]
 FIND = [('type', '{ALT-F7}'), ('expect', 'Containing'), ('type', 'A long*{ENTER}'), ('expect', '1 file and 0 directories')]
 TESTS = [(test, FILES, []) for test in (panels, index, dialogs, everything, missing, other_version, topic_after_another_window, many_windows)]
 TESTS.append((during_search, {'Big file %d.bin' % i: bytes(1 << 20) for i in range(8)}, []))
