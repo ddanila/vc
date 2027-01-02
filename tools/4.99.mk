@@ -1,4 +1,4 @@
-# Native build for Serge Vakulenko’s 4.99.10 port.
+# Build, test and package Serge Vakulenko’s 4.99.10 port, with the bundled JWasm.
 SRC  = versions/4.99
 OUT  = build/4.99.10
 
@@ -13,11 +13,13 @@ need_jwasm = $(if $(JWASM),,$(error no bundled JWasm for $(JWASM_HOST); set JWAS
 .PHONY: vc-4.99.10
 vc-4.99.10: $(OUT)/VC.COM $(OUT)/VC.OVL
 
-$(OUT)/VC.COM: $(SRC)/VC.ASM $(SRC)/VCDATA.INC
+# This file is a prerequisite so that programs built with other commands, such
+# as the TASM ones of earlier revisions, are made again.
+$(OUT)/VC.COM: $(SRC)/VC.ASM $(SRC)/VCDATA.INC tools/4.99.mk
 	$(need_jwasm)@mkdir -p $(OUT)
 	cd $(SRC) && "$(JWASM)" -q -Zg -Zne -DOFFICIAL -bin -Fo"$(CURDIR)/$@" VC.ASM
 
-$(OUT)/VC.OVL: $(SRC)/VCOVL.ASM $(wildcard $(SRC)/*.INC) tools/check_segments.py
+$(OUT)/VC.OVL: $(SRC)/VCOVL.ASM $(wildcard $(SRC)/*.INC) tools/check_segments.py tools/4.99.mk
 	$(need_jwasm)@mkdir -p $(OUT)
 	cd $(SRC) && "$(JWASM)" -q -Zne -DOFFICIAL -DTASMIDENT -Fl"$(CURDIR)/$(OUT)/VCOVL.LST" \
 	    -Fo"$(CURDIR)/$@" -mz VCOVL.ASM

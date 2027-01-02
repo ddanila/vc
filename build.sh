@@ -1,6 +1,9 @@
 #!/usr/bin/env bash
-# Build VC source trees under versions/ using TASM 4.1 / TLINK 7.1 from the
-# third_party/tasm submodule, executed under MS-DOS 4.0 in QEMU.
+# Build the VC source trees under versions/.
+#
+# 4.99.10 is assembled on the host with the bundled JWasm, see tools/4.99.mk.
+# 4.05 still needs TASM 4.1 / TLINK 7.1 from the third_party/tasm submodule,
+# executed under MS-DOS 4.0 in QEMU:
 #
 #   boot floppy : floppy-minimal.img from ddanila/msdos release 0.3
 #                  + AUTOEXEC.BAT, EXIT.COM, MARK.COM
@@ -18,13 +21,14 @@
 #
 # Two ways to run the build:
 #   - docker mode: wrap ourselves in the CI container image. Closest to CI.
-#   - native mode: run the build steps directly on the host using the host's
-#     nasm / qemu-system-i386 / mtools / coreutils. Useful when the CI image
-#     isn't reachable (e.g. corp-policy-blocked ghcr.io on macOS).
+#   - native mode: run the build steps directly on the host. 4.99.10 needs
+#     make, python3 and JWasm; 4.05 needs nasm / qemu-system-i386 / mtools /
+#     coreutils. Useful when the CI image isn't reachable (e.g.
+#     corp-policy-blocked ghcr.io on macOS).
 # Selection:
 #   VC_BUILD_MODE=docker  - always wrap in docker
 #   VC_BUILD_MODE=native  - always run on the host (errors if a tool is missing)
-#   VC_BUILD_MODE=auto    - native if all NATIVE_TOOLS are present, else docker
+#   VC_BUILD_MODE=auto    - native if all tools are present, else docker
 #                           (default)
 # Inside the docker wrap and inside the CI container we re-enter this script
 # with VC_BUILD_IN_CONTAINER=1, which means "skip mode selection, run build".
@@ -45,7 +49,24 @@ TASM_BIN="$ROOT/third_party/tasm/BIN"
 CACHE="$ROOT/build/.cache"
 FLOPPY_URL="https://github.com/ddanila/msdos/releases/download/0.3/floppy-minimal.img"
 
-[[ -d "$TASM_BIN" ]] || { echo "third_party/tasm not initialised. Run: git submodule update --init" >&2; exit 1; }
+versions=("$@")
+if [[ ${#versions[@]} -eq 0 ]]; then
+    versions=(4.05 4.99.10)
+fi
+need_tasm=0
+need_jwasm=0
+for v in "${versions[@]}"; do
+    case "$v" in
+        4.05)    need_tasm=1 ;;
+        4.99.10) need_jwasm=1 ;;
+        *) echo "unknown version '$v' (known: 4.05, 4.99.10)" >&2; exit 1 ;;
+    esac
+done
+
+if [[ "$need_tasm" == 1 && ! -d "$TASM_BIN" ]]; then
+    echo "third_party/tasm not initialised. Run: git submodule update --init third_party/tasm" >&2
+    exit 1
+fi
 mkdir -p "$CACHE"
 
 download() {
@@ -60,14 +81,30 @@ download() {
     mv "$out.tmp" "$out"
 }
 
-if [[ ! -f "$CACHE/floppy-minimal-0.3.img" ]]; then
+if [[ "$need_tasm" == 1 && ! -f "$CACHE/floppy-minimal-0.3.img" ]]; then
     echo "==> caching $FLOPPY_URL"
     download "$FLOPPY_URL" "$CACHE/floppy-minimal-0.3.img"
 fi
 
+# Is there a JWasm for this host: $JWASM or a bundled one?
+have_jwasm() {
+    [[ -n "${JWASM:-}" ]] && return 0
+    case "$(uname -s)-$(uname -m)" in
+        Linux-x86_64|Darwin-arm64) return 0 ;;
+        *) return 1 ;;
+    esac
+}
+
 # Tools the build steps need on the host (or inside the container).
-NATIVE_TOOLS=(nasm qemu-system-i386 mcopy mformat mpartition mmd truncate timeout dd)
+NATIVE_TOOLS=()
+if [[ "$need_tasm" == 1 ]]; then
+    NATIVE_TOOLS+=(nasm qemu-system-i386 mcopy mformat mpartition mmd truncate timeout dd)
+fi
+if [[ "$need_jwasm" == 1 ]]; then
+    NATIVE_TOOLS+=(make python3)
+fi
 have_native_tools() {
+    if [[ "$need_jwasm" == 1 ]] && ! have_jwasm; then return 1; fi
     local t
     for t in "${NATIVE_TOOLS[@]}"; do
         command -v "$t" >/dev/null 2>&1 || return 1
@@ -85,6 +122,9 @@ if [[ "${VC_BUILD_IN_CONTAINER:-0}" != "1" ]]; then
         native)
             have_native_tools || {
                 echo "VC_BUILD_MODE=native but missing one of: ${NATIVE_TOOLS[*]}" >&2
+                if [[ "$need_jwasm" == 1 ]] && ! have_jwasm; then
+                    echo "no bundled JWasm for this host; set JWASM=/path/to/jwasm" >&2
+                fi
                 exit 1
             }
             wrap=0 ;;
@@ -178,7 +218,7 @@ cat > "$CACHE/exit.asm" <<'ASM'
         int     21h
 ASM
 
-# Per-version build recipe: list of DOS commands run from C:\SRC after
+# Build recipe of 4.05: list of DOS commands run from C:\SRC after
 # PATH=C:\TASM. Inlined into BUILD.BAT with line-by-line redirection of
 # stdout into C:\BUILD.LOG.
 recipe_4_05='TASMX /z/m9/kh10000 VC;
@@ -187,56 +227,16 @@ TASMX /z/m9/kh10000 VCSETUP;
 TLINK /t/x VCSETUP;
 DEL *.OBJ'
 
-recipe_4_99='TASMX /z/m9/kh10000 /dOFFICIAL=1 vc.asm
-TLINK /t vc, VC.COM
-TASMX /z/m9/kh10000 /dOFFICIAL=1 vcovl.asm
-TLINK vcovl, VC.OVL
-DEL *.OBJ
-DEL *.MAP'
-
 # TASM essentials needed by TASMX 4.1: TASMX itself, TLINK, TLINK config,
 # the 16-bit DPMI overlay, and Borland's Run-Time Manager. Without RTM.EXE
 # and DPMI16BI.OVL TASMX prints "Stub error (200x)" on its own.
 TASM_FILES=(TASMX.EXE TLINK.EXE TLINK.CFG DPMI16BI.OVL RTM.EXE)
 
-# Vendored JWasm binary for this host, if any (third_party/jwasm/README.md).
-jwasm_binary() {
-    case "$(uname -s)-$(uname -m)" in
-        Linux-x86_64) echo "$ROOT/third_party/jwasm/bin/jwasm-linux-x86_64" ;;
-        Darwin-arm64) echo "$ROOT/third_party/jwasm/bin/jwasm-macos-arm64" ;;
-        *)            return 1 ;;
-    esac
-}
-
-# Retain a separate JWasm VC.COM for comparison with TASM.
-# The standalone Make target also assembles the overlay.
-build_jwasm_4_99() {
-    local src="$1" out="$2"
-    local jwasm
-    if ! jwasm="$(jwasm_binary)"; then
-        echo "    jwasm: no vendored binary for $(uname -s)/$(uname -m), skipping" >&2
-        return 0
-    fi
-    echo "==> building 4.99.10 VC.COM with jwasm"
-    mkdir -p "$out/jwasm"
-    (cd "$src" && "$jwasm" -q -Zg -Zne -DOFFICIAL -bin -Fo "$out/jwasm/VC.COM" VC.ASM)
-}
-
-build_version() {
-    local version="$1"
+build_4_05() {
+    local version=4.05
     local src="$ROOT/versions/$version"
-    if [[ "$version" == 4.99.10 ]]; then src="$ROOT/versions/4.99"; fi
     local out="$ROOT/build/$version"
     local stage="$out/stage"
-
-    [[ -d "$src" ]] || { echo "no source tree at $src" >&2; return 1; }
-
-    local recipe
-    case "$version" in
-        4.05)    recipe="$recipe_4_05" ;;
-        4.99.10) recipe="$recipe_4_99" ;;
-        *) echo "no build recipe for version '$version'" >&2; return 1 ;;
-    esac
 
     echo "==> building $version"
     rm -rf "$out"
@@ -271,7 +271,7 @@ DOS
             printf '%s >> C:\\BUILD.LOG\n' "$cmd"
             printf 'A:\\MARK.COM %d\n' "$step"
             step=$((step + 1))
-        done <<< "$recipe"
+        done <<< "$recipe_4_05"
         printf 'DIR /B >> C:\\BUILD.LOG\n'
         printf 'A:\\MARK.COM 9\n'
     } > "$stage/BUILD.BAT"
@@ -358,18 +358,17 @@ EOF
         return 1
     fi
     echo "==> $version: $copied artifact(s) in $out"
-
-    if [[ "$version" == "4.99.10" ]]; then
-        build_jwasm_4_99 "$src" "$out"
-        make -C "$ROOT" "build/$version/VC.HLP"
-    fi
 }
 
-versions=("$@")
-if [[ ${#versions[@]} -eq 0 ]]; then
-    versions=(4.05 4.99.10)
-fi
+build_4_99_10() {
+    echo "==> building 4.99.10"
+    rm -rf "$ROOT/build/4.99.10"
+    make -C "$ROOT" vc-4.99.10
+}
 
 for v in "${versions[@]}"; do
-    build_version "$v"
+    case "$v" in
+        4.05)    build_4_05 ;;
+        4.99.10) build_4_99_10 ;;
+    esac
 done

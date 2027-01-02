@@ -21,7 +21,7 @@ CACHE="$REPO_ROOT/build/.cache"
 BASE_IMG="$CACHE/floppy-minimal-0.3.img"
 
 [[ -f "$VC_BINARY" ]] || { echo "ERROR: $VC_BINARY missing — run ./build.sh $VERSION first" >&2; exit 1; }
-[[ -f "$BASE_IMG" ]] || { echo "ERROR: $BASE_IMG missing — run ./build.sh $VERSION first" >&2; exit 1; }
+[[ -f "$BASE_IMG" ]] || { echo "ERROR: $BASE_IMG missing — run tests/test_volkov_e2e.sh $VERSION once to download it" >&2; exit 1; }
 
 OUT_DIR="$REPO_ROOT/build/$VERSION/stage/inicap"
 mkdir -p "$OUT_DIR"

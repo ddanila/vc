@@ -1,7 +1,7 @@
 #!/bin/bash
 # QEMU smoke test: boot a built VC.COM under real DOS in qemu-system-i386
-# and verify the panel renders. Uses the same floppy image as build.sh
-# (build/.cache/floppy-minimal-0.3.img).
+# and verify the panel renders. Uses the floppy image that build.sh
+# boots for 4.05 (build/.cache/floppy-minimal-0.3.img).
 #
 # Usage: test_volkov_e2e.sh <version>
 #   version: 4.05 | 4.99.10
