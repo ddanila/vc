@@ -2820,7 +2820,8 @@ M71_02:		PUSH	ES
 		CMP	AL,2
 		JAE	M71_05
 		MOV	SI,BX
-		MOV	DI,OFFSET SourceFile
+		MOV	DI,OFFSET LineBuf1
+		PUSH	DI
 		CMP	AL,0
 		JE	M71_03
 		MOV	DS,CS:SubsSeg		; In the current directory
@@ -2829,7 +2830,11 @@ M71_02:		PUSH	ES
 		POP	DS
 		JMP	M71_04
 M71_03:		CALL	MainFil
-M71_04:		MOV	DS:ArcPathName,0
+M71_04:		POP	SI
+		MOV	DI,OFFSET SourceFile
+		MOV	CX,LenStrFull+2
+		CALL	SaveHistory
+		MOV	DS:ArcPathName,0
 		JMP	T00_00
 M71_05:		JMP	Func04
 
