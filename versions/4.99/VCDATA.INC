@@ -385,6 +385,7 @@ CrnPath		DB	LenPath DUP(?)		; Current directory in the tree panel
 WCBsave		=	$			; End of WCB part saved in memory
 
 LongNamFlag	DB	?			; Long names were loaded
+OnlyShort	DB	?			; DOS has no long names
 EndFul		DW	?			; End of file buffer including all files
 ExtFile		DW	?			; Address of extension file
 SizeWCB		DW	?			; Size of WCB segment
