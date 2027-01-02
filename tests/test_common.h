@@ -221,7 +221,6 @@ static int setup_fixtures(const char *master_dir, char **out_dir) {
       system(cmd);
       return -1;
     }
-#ifdef VC_49910
     /* The generic fixture is for 4.05. Require the matching help file. */
     snprintf(cmd, sizeof(cmd), "cp 'build/4.99.10/VC.HLP' '%s/VC.HLP'", tmp);
     if (system(cmd) != 0) {
@@ -229,7 +228,6 @@ static int setup_fixtures(const char *master_dir, char **out_dir) {
       system(cmd);
       return -1;
     }
-#endif
     /* Best-effort INI install. Missing INI is not fatal — VC will
      * boot to its banner and tests can still inspect the screen. */
     snprintf(cmd, sizeof(cmd),
