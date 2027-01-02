@@ -651,6 +651,7 @@ EdHxCur		DB	?			; Cursor points 1 or 2 digit in HEX
 EdTxHex		DB	?			; Text / Hex mode
 EdChng		DB	?			; File was changed
 EdArc		DB	?			; File is from an archive
+EdQuit		DB	?			; Leave the editor after Save as
 EditBuf		DB	LenEdit+2 DUP(?)	; Edit line buffer, ^U adds a line end
 UndoBuf		DB	LenEdit+2 DUP(?)	; Undo buffer, a line and its end
 MainExt		EQU	BYTE PTR $		; Buffer for the control files
