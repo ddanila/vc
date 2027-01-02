@@ -1,4 +1,6 @@
 """The internal editor. What it saves is compared byte for byte."""
+import re
+import zipfile
 
 NAME = 'A long name.txt'
 TEXT = b'first line\r\nsecond line\r\nthird line\r\n'
@@ -141,6 +143,78 @@ def long_line(case):
     data = case.read(NAME)
     at = data.index(b'y')    # End stops at the end of the buffer
     assert data[:at] + data[at + 1:] == b'x' + LONG.replace(b'next', b'znext') and 3800 < at < 4000, at
+
+
+@test({NAME: LONG})
+def join_to_long_line(case):
+    """Only the line end goes, also when the line above is longer than the buffer."""
+    edit(case, '{DOWN}{HOME}{BACKSPACE}', *SAVE)
+    assert case.read(NAME) == LONG.replace(b'\r\nnext', b'next'), len(case.read(NAME))
+
+
+@test({NAME: LONG})
+def undo_in_long_line(case):
+    """^Y and ^K delete no more than ^U brings back."""
+    edit(case, '{CTRL-Y}{CTRL-U}{HOME}{RIGHT}{CTRL-K}{CTRL-U}', *SAVE)
+    assert case.read(NAME) == LONG, len(case.read(NAME))
+
+
+LINE = b''.join(b'%05d ' % i for i in range(645))
+
+
+@test({NAME: LINE + b'\r\nnext\r\n', 'z.zz': b''})
+def undo_full_buffer(case):
+    """A line that fills the buffer, and its line end, spoil neither the text
+    nor VC.EXT, which lies behind the buffers."""
+    (case.vc / 'VC.EXT').write_bytes(b'zz: echo y > made.txt\r\n')
+    more = 'x' * (4000 - len(LINE))
+    edit(case, more + '{CTRL-Y}{CTRL-U}{CTRL-U}', *SAVE, PAUSE, '{END}', PAUSE, '{ENTER}', ('wait', '1500'), ('expect', 'made.txt'))
+    line = more.encode() + LINE + b'\r\n'
+    assert case.read(NAME) == line * 2 + b'next\r\n', len(case.read(NAME))
+
+
+@test()
+def no_room(case):
+    """What does not fit is not inserted; the text keeps its end."""
+    out = edit(case, PAUSE, ('screen', 'size'), '{ESC}')
+    size = int(re.search(r'([\d,]+) Free', out).group(1).replace(',', '')) + len(TEXT)
+    first, rest = b'the first line\r\n', b'0123456789abcd\r\n' * (size // 16 - 5) + b'end'
+    (case.work / NAME).write_bytes(first + rest)
+    edit(case, PAUSE, '{CTRL-Y}' + '{CTRL-U}' * 7, ('wait', '1000'), 'x' * 20, ('wait', '1000'), ('screen', 'full'), '{ENTER}', *SAVE, ('wait', '1500'))
+    data, pasted = case.read(NAME), (size - len(rest) - 1) // len(first)
+    assert len(data) == size - 1 and data == first * pasted + b'x' * (size - 1 - len(rest) - pasted * len(first)) + rest, (
+        size, len(data), data[:150], data[-20:])
+
+
+def archive(case):
+    """An archive with README.TXT. A copy of the file plays the unpacker."""
+    with zipfile.ZipFile(case.work / 'a.zip', 'w') as file:
+        file.writestr('README.TXT', TEXT)
+    (case.vc / 'INSIDE').write_bytes(TEXT)
+    (case.vc / 'VCARCH.EXT').write_bytes(b'ZIP: -\r\n  -\r\n  a:\\command.com /c copy c:\\vc\\inside readme.txt\r\n')
+
+
+ENTER_ARCHIVE = [('type', '{END}'), PAUSE, ('type', '{ENTER}'), ('expect', 'readme.txt'), ('type', '{DOWN}')]
+
+
+@test()
+def save_from_archive(case):
+    """F2 asks for a name, and the temporary file does not stay."""
+    archive(case)
+    case.run(*ENTER_ARCHIVE, ('type', '{F4}'), ('expect', 'Edit: readme.txt'), ('type', 'x{F2}'), ('expect', 'Save this file as'),
+             ('type', 'c:\\work\\new.txt{ENTER}'), ('expect', 'Edit: c:\\work\\new.txt'), PAUSE, ('type', '{ESC}'), ('expect', '10Quit'))
+    assert case.read('new.txt') == b'x' + TEXT
+    assert not list(case.vc.glob('VC.0*')), 'a temporary directory is left'
+
+
+@test({'DIRINFO': b'about this directory\r\n'})
+def info_after_archive(case):
+    """F4 in the Info panel edits DIRINFO, also after a file in an archive was viewed."""
+    archive(case)
+    case.run(*ENTER_ARCHIVE, ('type', '{F3}'), ('expect', 'View: '), ('type', '{ESC}'), ('expect', '10Quit'), ('type', '{CTRL-PGUP}'),
+             PAUSE, ('type', '{CTRL-L}'), ('expect', 'about this'), ('type', '{TAB}{F4}'), PAUSE, ('expect', 'Edit: dirinfo'),
+             ('type', 'x{F2}'), PAUSE, ('type', '{ESC}'), ('wait', '1000'), ('type', '{TAB}'))
+    assert case.read('DIRINFO') == b'xabout this directory\r\n'
 
 
 BIG = b''.join(b'This is line %06d of a big file\r\n' % i for i in range(6000))
