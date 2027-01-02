@@ -374,6 +374,7 @@ T00_14:		MOV	DS:EdStat,AL
 		MOV	DS:EdOffst.Hi,AX
 		MOV	DS:EdCursr,AX
 		MOV	DS:EdUndo,AX
+		MOV	DS:EdFndCur.Hi,0FFFFh
 		MOV	DS:Clock,AL
 		MOV	DS:KeyBar,1
 		MOV	DS:EdScrn,1
@@ -1521,6 +1522,12 @@ T32_00:		CMP	DS:SrchStr,0		; Shift F7 - continue search
 		MOV	DX,DS:EdOffst.Hi
 		ADD	BX,DS:EdCursr
 		ADC	DX,0
+		CMP	BX,DS:EdFndCur.Lo	; The cursor may not have reached the
+		JNE	T32_01			; text that was found in a long line
+		CMP	DX,DS:EdFndCur.Hi
+		JNE	T32_01
+		MOV	BX,DS:EdFound.Lo
+		MOV	DX,DS:EdFound.Hi
 T32_01:		CALL	TstBrk
 		JC	T32_07
 		MOV	AX,ES:EdLen.Lo
@@ -1576,12 +1583,20 @@ T32_08:		ADD	BX,SI
 		AND	BX,0Fh
 		MOV	DS:EdCursr,BX
 		JMP	T32_07
-T32_06:		MOV	AX,BX
+T32_06:		MOV	DS:EdFound.Lo,BX
+		MOV	DS:EdFound.Hi,DX
+		MOV	AX,BX
 		MOV	CX,DX
 		MOV	BX,DS:EdOffst.Lo
 		MOV	DX,DS:EdOffst.Hi
 		MOV	DI,DS:EdLine
 		CALL	T56_00
+		MOV	BX,DS:EdOffst.Lo
+		MOV	DX,DS:EdOffst.Hi
+		ADD	BX,DS:EdCursr
+		ADC	DX,0
+		MOV	DS:EdFndCur.Lo,BX
+		MOV	DS:EdFndCur.Hi,DX
 T32_07:		PUSH	ES
 		POP	DS
 		CALL	T50_00
@@ -1738,6 +1753,7 @@ T51_02:		PUSH	DS
 		POP	DS
 		MOV	DS:EdUpdat,0
 		MOV	DS:EdChng,1
+		MOV	DS:EdFndCur.Hi,0FFFFh	; The offsets change
 		MOV	BX,DS:EdEndBf.Lo
 		MOV	DX,DS:EdEndBf.Hi
 		SUB	BX,DS:EdOffst.Lo
