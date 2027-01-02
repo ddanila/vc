@@ -8,23 +8,23 @@ on the host does not depend on LFN.EXE.
     DOS_IMAGE    the floppy, `make extras-floppy` in ddanila/msdos; by default
                  the released one, which is downloaded once
 """
-import hashlib
 import json
 import os
 from pathlib import Path
 import re
 import shutil
 import subprocess
+import sys
 import tempfile
 import time
-import urllib.request
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / 'tools'))
+import dos_floppy    # noqa: E402
+
 BUILD = Path(os.environ.get('VC_BUILD') or ROOT / 'build/4.99.10')
 PACKAGE = ROOT / 'build/vc49910.zip'
-IMAGE_URL = 'https://github.com/ddanila/msdos/releases/download/0.3/floppy-extras.img'
-IMAGE_SHA256 = '2f1b5d714d47e219f884c053267012cb8ba3387bae1e7cc514d084fd95b582a2'
-IMAGE = Path(os.environ.get('DOS_IMAGE') or ROOT / 'build/.cache/floppy-extras.img')
+IMAGE = Path(os.environ['DOS_IMAGE']) if os.environ.get('DOS_IMAGE') else None
 
 # The disk: one partition of 31 cylinders, 16 heads and 63 sectors.
 CYLINDERS, HEADS, SECTORS = 31, 16, 63
@@ -43,28 +43,14 @@ NAMED = {'ENTER': 'ret', 'SPACE': 'spc', 'DEL': 'delete'}
 def prepare():
     """Get the floppy, and stop if something is not here: a test that does not
     run must not look like one that passed."""
+    global IMAGE
     missing = [tool for tool in ('qemu-system-i386', 'nasm', 'mcopy', 'mformat', 'mmd', 'mdir') if not shutil.which(tool)]
     missing += [str(path) for path in (BUILD / 'VC.COM', BUILD / 'VC.OVL', PACKAGE) if not path.exists()]
-    if os.environ.get('DOS_IMAGE'):
-        missing += [] if IMAGE.exists() else [str(IMAGE)]
-    elif not IMAGE.exists() or checksum(IMAGE) != IMAGE_SHA256:
-        download()
+    if IMAGE and not IMAGE.exists():
+        missing.append(str(IMAGE))
     if missing:
         raise SystemExit('the tests with long names need ' + ', '.join(missing))
-
-
-def checksum(path):
-    return hashlib.sha256(path.read_bytes()).hexdigest()
-
-
-def download():
-    IMAGE.parent.mkdir(parents=True, exist_ok=True)
-    partial = IMAGE.with_suffix('.tmp')
-    with urllib.request.urlopen(IMAGE_URL, timeout=60) as source, open(partial, 'wb') as target:
-        shutil.copyfileobj(source, target)
-    if checksum(partial) != IMAGE_SHA256:
-        raise SystemExit('%s: wrong checksum of %s' % (partial, IMAGE_URL))
-    partial.replace(IMAGE)
+    IMAGE = IMAGE or dos_floppy.floppy('extras')
 
 
 def mtools(*command, **options):

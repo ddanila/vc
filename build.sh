@@ -22,8 +22,8 @@
 # Two ways to run the build:
 #   - docker mode: wrap ourselves in the CI container image. Closest to CI.
 #   - native mode: run the build steps directly on the host. 4.99.10 needs
-#     make, python3 and JWasm; 4.05 needs nasm / qemu-system-i386 / mtools /
-#     coreutils. Useful when the CI image isn't reachable (e.g.
+#     make, python3 and JWasm; 4.05 needs python3 / nasm / qemu-system-i386 /
+#     mtools / coreutils. Useful when the CI image isn't reachable (e.g.
 #     corp-policy-blocked ghcr.io on macOS).
 # Selection:
 #   VC_BUILD_MODE=docker  - always wrap in docker
@@ -47,7 +47,6 @@ ROOT="$(cd "$(dirname "$0")" && pwd)"
 IMAGE="${VC_BUILD_IMAGE:-ghcr.io/ddanila/msdos/ci:latest}"
 TASM_BIN="$ROOT/third_party/tasm/BIN"
 CACHE="$ROOT/build/.cache"
-FLOPPY_URL="https://github.com/ddanila/msdos/releases/download/0.3/floppy-minimal.img"
 
 versions=("$@")
 if [[ ${#versions[@]} -eq 0 ]]; then
@@ -67,24 +66,6 @@ if [[ "$need_tasm" == 1 && ! -d "$TASM_BIN" ]]; then
     echo "third_party/tasm not initialised. Run: git submodule update --init third_party/tasm" >&2
     exit 1
 fi
-mkdir -p "$CACHE"
-
-download() {
-    local url="$1" out="$2"
-    if command -v curl >/dev/null 2>&1; then
-        curl -fL --retry 3 -o "$out.tmp" "$url"
-    elif command -v wget >/dev/null 2>&1; then
-        wget -q -O "$out.tmp" "$url"
-    else
-        python3 -c "import sys,urllib.request as u; u.urlretrieve(*sys.argv[1:])" "$url" "$out.tmp"
-    fi
-    mv "$out.tmp" "$out"
-}
-
-if [[ "$need_tasm" == 1 && ! -f "$CACHE/floppy-minimal-0.3.img" ]]; then
-    echo "==> caching $FLOPPY_URL"
-    download "$FLOPPY_URL" "$CACHE/floppy-minimal-0.3.img"
-fi
 
 # Is there a JWasm for this host: $JWASM or a bundled one?
 have_jwasm() {
@@ -98,7 +79,7 @@ have_jwasm() {
 # Tools the build steps need on the host (or inside the container).
 NATIVE_TOOLS=()
 if [[ "$need_tasm" == 1 ]]; then
-    NATIVE_TOOLS+=(nasm qemu-system-i386 mcopy mformat mpartition mmd truncate timeout dd)
+    NATIVE_TOOLS+=(python3 nasm qemu-system-i386 mcopy mformat mpartition mmd truncate timeout dd)
 fi
 if [[ "$need_jwasm" == 1 ]]; then
     NATIVE_TOOLS+=(make python3)
@@ -137,13 +118,15 @@ if [[ "${VC_BUILD_IN_CONTAINER:-0}" != "1" ]]; then
     if [[ "$wrap" == 1 ]]; then
         kvm_opts=()
         [[ -e /dev/kvm ]] && kvm_opts=(--device /dev/kvm)
+        # The container runs as root. Give build/ to the owner of the checkout, so
+        # that a later build on the host can replace the files.
         exec docker run --rm \
             -v "$ROOT":/repo:rw \
             -w /repo \
             -e VC_BUILD_IN_CONTAINER=1 \
             ${kvm_opts[@]+"${kvm_opts[@]}"} \
             "$IMAGE" \
-            ./build.sh "$@"
+            bash -c 'trap "[ ! -d build ] || chown -R --reference=. build" EXIT; ./build.sh "$@"' build.sh "$@"
     fi
 fi
 
@@ -154,6 +137,7 @@ fi
 # debugcon (port 0xE9) and to COM1 after a 115200 8N1 UART init, giving us
 # two independent traces of how far AUTOEXEC.BAT got. EXIT.COM emits 'D' the
 # same way and then triggers isa-debug-exit (port 0xF4) for clean shutdown.
+write_dos_helpers() {
 cat > "$CACHE/mark.asm" <<'ASM'
         org     100h
         mov     si, 81h
@@ -217,6 +201,7 @@ cat > "$CACHE/exit.asm" <<'ASM'
         mov     ax, 4C00h
         int     21h
 ASM
+}
 
 # Build recipe of 4.05: list of DOS commands run from C:\SRC after
 # PATH=C:\TASM. Inlined into BUILD.BAT with line-by-line redirection of
@@ -239,10 +224,13 @@ build_4_05() {
     local stage="$out/stage"
 
     echo "==> building $version"
+    local floppy
+    floppy="$(python3 "$ROOT/tools/dos_floppy.py" minimal)"
     rm -rf "$out"
-    mkdir -p "$stage"
+    mkdir -p "$CACHE" "$stage"
+    write_dos_helpers
 
-    cp "$CACHE/floppy-minimal-0.3.img" "$stage/boot.img"
+    cp "$floppy" "$stage/boot.img"
 
     # 32 MB raw HDD, single FAT16 partition starting at sector 63. Geometry
     # 64 cyls / 16 heads / 63 secs == 64512 sectors == 32 MB exact.
