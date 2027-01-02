@@ -68,8 +68,8 @@ KNOWN GAPS
 
   - Tested only in emulators, with ddanila/msdos on FAT12 and FAT16
     disks. Keep copies of important files.
-  - Not tested: FAT32, Windows 9x and DOSLFN, the mouse in the editor
-    and in help, and keeping the program in EMS while a command runs.
+  - Not tested: FAT32, Windows 9x and DOSLFN, and keeping the program
+    in EMS while a command runs.
   - "Screen saver..." in the menu does nothing.
   - There is no VCSETUP program, and the one of 4.05 does not fit.
   - The editor holds the file in conventional memory, which limits its
