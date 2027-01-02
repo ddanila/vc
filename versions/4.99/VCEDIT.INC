@@ -31,6 +31,7 @@ SavAs_S		DB	"Save this file as",0FFh,LenStr-17,0
 SavFi_S		DB	"Saving the file",0
 SavEr_S		DB	"There was an error writing the file",0
 SavRO_S		DB	"Do you wish to save it anyway?",0
+SavEx_S		DB	"Do you wish to write over it?",0
 SavRO1_S	DB	"Save",0FFh,3,"Cancel",0
 ExtNew1_S	DB	"There is no room for a longer extension file.",0
 ExtNew2_S	DB	"It will be used when VC is started again.",0
@@ -150,6 +151,16 @@ ExtNew_B	BOXHD	< ExtNew_P, 500h, 0, Dialog_K, Def_M, EditExt_H, 0 >
 		BOXMN	< w_Button, 0,0,0,0, 4FEh, OkMn_D, 0 >
 		DB	0
 EdHint_P	DB	HlpMn_C, HlpMn_C, HlpMn_C, HlpMn_C
+SavEx_P		DB	Err_C, ErInv_C, ErInv_C, 0
+		DW	Inc0_S
+		DW	CopyOver1_S
+		DW	Line1_S
+		DW	SavEx_S
+		DW	SavRO1_S
+		DW	0
+SavEx_B		BOXHD	< SavEx_P, 900h, 0, Dialog_K, Def_M, Default_H, 1 >
+		BOXMN	< w_Button, 0,0,0,0, 5F8h, BigFi_D, 0 >
+		DB	0
 SavCn_D		DB	 6, 0
 		DB	12, 7
 		DB	18,20
@@ -189,12 +200,14 @@ EdHint2_S	DB	" Extension File Help ",0
 ;		   AL - menu (T00_01)
 ;		BH,BL - begin of the window (T00_02)
 ;		DH,DL - its size (T00_02)
+;		EdArc - 2 for DIRINFO from an archive (T00_02)
 ;---------------------------------------------------------------
 T00_00:		MOV	AL,Fls_M
 T00_01:		MOV	BX,100h
 		MOV	DL,ES:Columns
 		MOV	DH,ES:Lines
 		SUB	DH,2
+		MOV	ES:EdArc,0
 T00_02:		PUSH	ES
 		POP	DS
 		MOV	DS:EdBase,BX
@@ -211,7 +224,6 @@ T00_02:		PUSH	ES
 		XOR	AX,AX
 		MOV	DS:EdLen.Lo,AX
 		MOV	DS:EdLen.Hi,AX
-		MOV	DS:EdArc,AL
 		MOV	AX,DS:WorkBuffer
 		MOV	DS:EdSeg,AX
 		MOV	BX,ES
@@ -219,12 +231,15 @@ T00_02:		PUSH	ES
 		SUB	BX,AX
 		MOV	DS:EdSpace,BX
 		MOV	DX,OFFSET SourceFile
+		MOV	AX,DS:DirInfoNumb
 		CMP	DS:ArcPathName,0
-		JE	T00_03
+		JE	T00_15
 		MOV	DS:EdArc,1		; Extracted from an archive
+		MOV	AX,DS:TempDirNumb
+T00_15:		CMP	DS:EdArc,0
+		JE	T00_03
 		MOV	DI,OFFSET TmpBuf
 		MOV	SI,OFFSET VcTempArc_S
-		MOV	AX,DS:TempDirNumb
 		PUSH	DI
 		CALL	MakePathName
 		CALL	AddPathSep
@@ -257,6 +272,7 @@ T00_03:		CALL	ChgDisk
 T00_04:		CALL	Dialog
 T00_05:		CALL	ResWin
 		CALL	Window
+		CALL	EdDelTemp
 		JMP	Func04
 T00_06:		MOV	BX,AX			; Size of the file
 		XOR	CX,CX
@@ -332,13 +348,8 @@ T00_11:		PUSH	ES
 		CALL	Intr21
 T00_12:		CALL	ResWin
 		CALL	Window
-		CMP	DS:EdArc,0		; The text is in memory: delete the
-		JE	T00_13			; extracted file before Save as
-		MOV	AX,0FFFFh		; changes SourceFile
-		XCHG	AX,DS:TempDirNumb
-		MOV	SI,OFFSET SourceFile
-		CALL	DelTempArcFile
-T00_13:		MOV	AL,DS:Clock
+		CALL	EdDelTemp		; The text is in memory
+		MOV	AL,DS:Clock
 		MOV	AH,DS:KeyBar
 		MOV	DS:EdKeyBar,AX
 		MOV	AL,0
@@ -1449,6 +1460,7 @@ T26_02:		POP	CX
 		MOV	SI,OFFSET UndoBuf
 		REP	MOVSB
 		MOV	DS:EdUpdat,1
+		MOV	DS:EdChng,1
 		JMP	T08_01
 T26_03:		JMP	T00_20
 T26_04:		CALL	T51_00
@@ -1618,7 +1630,20 @@ T33_00:		MOV	DX,OFFSET ReadEdit_T	; Shift F2 - save...
 		JNE	T34_02
 		CMP	DS:SourceFile,0
 		JE	T34_02
-		JMP	T34_03
+		MOV	DX,OFFSET SourceFile	; Ask before writing over a file
+		CALL	ChgDisk
+		JC	T33_01
+		MOV	AX,4300h
+		CALL	Intr21
+		JC	T34_03
+		TEST	CL,fa_RO OR fa_DIR	; They are refused or asked for later
+		JNZ	T34_03
+		MOV	DX,OFFSET ReadEdit_T
+		MOV	BP,OFFSET SavEx_B
+		CALL	Dialog
+		JE	T34_03
+T33_01:		MOV	DS:EdArc,2		; F2 must ask for the name again
+		JMP	T34_02
 
 T34_00:		CMP	DS:EdArc,0		; F2 - save
 		JNZ	T33_00
@@ -2854,10 +2879,13 @@ T80_00:		CALL	T51_00
 		JC	T80_06
 		MOV	AX,4300h
 		CALL	Intr21
-		JNC	T80_01
+		JNC	T80_14
 		CMP	AX,WORD PTR 2
 		JNE	T80_03
 		XOR	CX,CX
+		JMP	T80_01
+T80_14:		CALL	EdFits			; Keep the old file if the new one
+		JC	T80_05			; has no room
 T80_01:		AND	CX,3Fh
 		OR	CL,20h
 		MOV	BX,CX
@@ -2961,3 +2989,96 @@ T80_13:		PUSHF
 		CALL	Window
 		POPF
 		RETN
+
+;---------------------------------------------------------------
+;	Is there room on the disk to write the text over SourceFile ?
+;	Return:	   CY - no
+;---------------------------------------------------------------
+EdFits:		PUSH	BP
+		PUSH	CX
+		SUB	SP,12			; Cluster, total, free
+		MOV	BP,SP
+		MOV	DX,OFFSET SourceFile	; Size of the old file
+		MOV	AX,3D00h
+		CALL	Intr21
+		JC	EdFit3
+		MOV	BX,AX
+		XOR	CX,CX
+		XOR	DX,DX
+		MOV	AX,4202h
+		CALL	Intr21
+		PUSHF
+		PUSH	AX
+		MOV	AH,3Eh
+		CALL	Intr21
+		POP	AX
+		POPF
+		JC	EdFit3
+		CMP	DX,DS:EdLen.Hi
+		JA	EdFit3
+		JB	EdFit1
+		CMP	AX,DS:EdLen.Lo
+		JAE	EdFit3
+EdFit1:		PUSH	DX
+		PUSH	AX
+		MOV	AL,DS:SourceFile[0]
+		CMP	DS:SourceFile[1],':'
+		JE	EdFit2
+		MOV	AL,DS:DosPath[0]
+EdFit2:		CALL	UpCase
+		MOV	DI,BP
+		PUSH	ES
+		PUSH	SS			; The stack has its own segment
+		POP	ES
+		CALL	GetDiskInfo
+		POP	ES
+		POP	AX
+		POP	DX
+		JC	EdFit3
+		CMP	WORD PTR [BP+10],0
+		JNE	EdFit3
+		MOV	CX,[BP+0]
+		OR	CX,[BP+2]
+		JE	EdFit3
+		CALL	EdClust
+		MOV	SI,CX
+		MOV	AX,DS:EdLen.Lo
+		MOV	DX,DS:EdLen.Hi
+		CALL	EdClust
+		SUB	CX,SI
+		CMP	[BP+8],CX
+		JMP	EdFit4
+EdFit3:		CLC				; Not known: try
+EdFit4:		LAHF
+		ADD	SP,12
+		SAHF
+		POP	CX
+		POP	BP
+		RETN
+
+;---------------------------------------------------------------
+;	Number of clusters
+;		DX:AX - bytes, less than 1M
+;		SS:BP - size of a cluster (DD)
+;	Return:	   CX
+;---------------------------------------------------------------
+EdClust:	XOR	CX,CX
+EdClu1:		MOV	BX,AX
+		OR	BX,DX
+		JE	EdClu2
+		INC	CX
+		SUB	AX,[BP+0]
+		SBB	DX,[BP+2]
+		JNC	EdClu1
+EdClu2:		RETN
+
+;---------------------------------------------------------------
+;	Delete the file that was extracted for the editor
+;---------------------------------------------------------------
+EdDelTemp:	CMP	DS:EdArc,1
+		JNE	EdDel1
+		MOV	AX,0FFFFh
+		XCHG	AX,DS:TempDirNumb
+		MOV	SI,OFFSET SourceFile
+		CALL	DelTempArcFile
+EdDel1:		RETN
