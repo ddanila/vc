@@ -1,5 +1,8 @@
 """The internal editor. What it saves is compared byte for byte."""
+import re
 import zipfile
+
+import machine
 
 NAME = 'A long name.txt'
 TEXT = b'first line\r\nsecond line\r\nthird line\r\n'
@@ -138,6 +141,20 @@ def long_line(case):
     assert data[:at] + data[at + 1:] == b'x' + LONG.replace(b'next', b'znext') and 3800 < at < 4000, at
 
 
+@test({NAME: LONG})
+def join_to_long_line(case):
+    """Only the line end goes, also when the line above is longer than the buffer."""
+    edit(case, '{DOWN}{HOME}{BACKSPACE}', *SAVE)
+    assert case.read(NAME) == LONG.replace(b'\r\nnext', b'next'), len(case.read(NAME))
+
+
+@test({NAME: LONG})
+def undo_in_long_line(case):
+    """^Y and ^K delete no more than ^U brings back."""
+    edit(case, '{CTRL-Y}{CTRL-U}{HOME}{RIGHT}{CTRL-K}{CTRL-U}', *SAVE)
+    assert case.read(NAME) == LONG, len(case.read(NAME))
+
+
 LINE = b''.join(b'%05d ' % i for i in range(645))
 
 
@@ -150,6 +167,19 @@ def undo_full_buffer(case):
     edit(case, more + '{CTRL-Y}{CTRL-U}{CTRL-U}', *SAVE, PAUSE, '{END}', PAUSE, '{ENTER}', ('wait', '1500'), ('expect', 'made.txt'))
     line = more.encode() + LINE + b'\r\n'
     assert case.read(NAME) == line * 2 + b'next\r\n', len(case.read(NAME))
+
+
+@test()
+def no_room(case):
+    """What does not fit is not inserted; the text keeps its end."""
+    out = edit(case, PAUSE, ('screen', 'size'), '{ESC}')
+    size = int(re.search(r'([\d,]+) Free', out).group(1).replace(',', '')) + len(TEXT)
+    first, rest = b'the first line\r\n', b'0123456789abcd\r\n' * (size // 16 - 5) + b'end'
+    (case.work / NAME).write_bytes(first + rest)
+    edit(case, PAUSE, '{CTRL-Y}' + '{CTRL-U}' * 7, ('wait', '1000'), 'x' * 20, ('wait', '1000'), ('screen', 'full'), '{ENTER}', *SAVE, ('wait', '1500'))
+    data, pasted = case.read(NAME), (size - len(rest) - 1) // len(first)
+    assert len(data) == size - 1 and data == first * pasted + b'x' * (size - 1 - len(rest) - pasted * len(first)) + rest, (
+        size, len(data), data[:150], data[-20:])
 
 
 def archive(case, name='README.TXT', text=TEXT):
@@ -288,6 +318,44 @@ def disk_full(case):
          '{ENTER}', PAUSE, '{SHIFT-F2}c:\\work\\rescued copy.txt{ENTER}', ('wait', '1500'), '{ESC}')
     assert case.read('rescued copy.txt') == b'x' + case.read(NAME)
     assert case.floppy_files() == []
+
+
+@test({NAME: b'0123456789abcdef' * 24000})
+def disk_full_old_file(case):
+    """The same, but over a file that is there: it must stay as it was."""
+    case.make_floppy()
+    (case.base / 'old').write_bytes(b'old text' * 1000)
+    machine.mtools('mcopy', '-i', case.floppy, case.base / 'old', '::OLD.TXT')
+    edit(case, 'x{SHIFT-F2}', ('expect', 'Save this file as'), 'b:\\old.txt{ENTER}', ('expect', 'The following file exists'), '{ENTER}',
+         ('expect', 'There was an error writing the file'), '{ENTER}', PAUSE, '{ESC}', ('expect', "You've made changes"), '{RIGHT}{ENTER}')
+    assert machine.mtools('mtype', '-i', case.floppy, '::OLD.TXT') == b'old text' * 1000
+
+
+@test({NAME: TEXT, 'OTHER.ZZZ': b'other'})
+def save_as_old_file(case):
+    """VC asks before it writes over another file, and after Cancel F2 saves to the file that is edited."""
+    save = ('expect', 'Save this file as'), 'other.zzz{ENTER}', ('expect', 'The following file exists')
+    edit(case, 'x{SHIFT-F2}', *save, '{RIGHT}{ENTER}', PAUSE, *SAVE)
+    assert case.read('OTHER.ZZZ') == b'other' and case.read(NAME) == b'x' + TEXT
+    edit(case, 'y{SHIFT-F2}', *save, '{ENTER}', PAUSE, '{ESC}')
+    assert case.read('OTHER.ZZZ') == b'yx' + TEXT and case.read(NAME) == b'x' + TEXT
+
+
+@test()
+def paste_and_leave(case):
+    """Text that ^U brings back is a change."""
+    edit(case, '{CTRL-T}{F2}', PAUSE, '{END}{CTRL-U}{ESC}', ('expect', "You've made changes"), '{ENTER}')
+    assert case.read(NAME) == b' linefirst\r\nsecond line\r\nthird line\r\n', case.read(NAME)
+
+
+FAR = b'0123456789' * 800 + b'abc' + b'0123456789' * 400 + b'\r\nnext abc\r\n'
+
+
+@test({NAME: FAR})
+def search_in_long_line(case):
+    """The cursor cannot go to a place behind the buffer, but the next search starts there."""
+    edit(case, '{F7}', ('expect', 'Search for the string'), 'abc{ENTER}', PAUSE, '{SHIFT-F7}', PAUSE, '!', *SAVE)
+    assert case.read(NAME) == FAR.replace(b'next abc', b'next abc!'), [m.start() for m in re.finditer(b'!', case.read(NAME))]
 
 
 def session(case, switches, mode):

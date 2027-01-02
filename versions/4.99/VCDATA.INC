@@ -638,6 +638,8 @@ EdUndo		DW	?			; Length of line in undo buffer
 EdKeyBar	DW	?			; Key bar and Clock status
 EdShape		DW	?			; Original cursor shape
 EdTrans		DW	?			; Translation procedure for search
+EdFound		DD	?			; Where the last search ended
+EdFndCur	DD	?			; Offset of the cursor then
 EdUpdat		DB	?			; Update line buffer
 EdWhole		DB	?			; The whole line allocates buffer
 EdUpDwn		DB	?			; Up & Down flag

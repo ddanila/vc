@@ -31,6 +31,7 @@ SavAs_S		DB	"Save this file as",0FFh,LenStr-17,0
 SavFi_S		DB	"Saving the file",0
 SavEr_S		DB	"There was an error writing the file",0
 SavRO_S		DB	"Do you wish to save it anyway?",0
+SavEx_S		DB	"Do you wish to write over it?",0
 SavRO1_S	DB	"Save",0FFh,3,"Cancel",0
 
 		.DATA
@@ -136,6 +137,16 @@ SavRO_P		DB	Err_C, ErInv_C, ErInv_C, 0
 		DW	SavRO1_S
 		DW	0
 SavRO_B		BOXHD	< SavRO_P, 900h, 0, Dialog_K, Def_M, Default_H, 1 >
+		BOXMN	< w_Button, 0,0,0,0, 5F8h, BigFi_D, 0 >
+		DB	0
+SavEx_P		DB	Err_C, ErInv_C, ErInv_C, 0
+		DW	Inc0_S
+		DW	CopyOver1_S
+		DW	Line1_S
+		DW	SavEx_S
+		DW	SavRO1_S
+		DW	0
+SavEx_B		BOXHD	< SavEx_P, 900h, 0, Dialog_K, Def_M, Default_H, 1 >
 		BOXMN	< w_Button, 0,0,0,0, 5F8h, BigFi_D, 0 >
 		DB	0
 SavCn_D		DB	 6, 0
@@ -363,6 +374,7 @@ T00_14:		MOV	DS:EdStat,AL
 		MOV	DS:EdOffst.Hi,AX
 		MOV	DS:EdCursr,AX
 		MOV	DS:EdUndo,AX
+		MOV	DS:EdFndCur.Hi,0FFFFh
 		MOV	DS:Clock,AL
 		MOV	DS:KeyBar,1
 		MOV	DS:EdScrn,1
@@ -582,31 +594,8 @@ T00_53:		PUSH	ES
 		MOV	CX,DS:EdCol
 		MOV	BX,56
 		CALL	T75_00
-		XOR	CX,CX
-		MOV	AX,DS:EdSpace
-		ADD	AX,DS:EdSeg
-		MOV	DS,AX
-		XOR	SI,SI
-		CALL	T60_00
-		PUSH	ES
-		POP	DS
-		SUB	BX,DS:EdLen.Lo
-		SBB	DX,DS:EdLen.Hi
-		CMP	DS:EdTxHex,CL
-		JNZ	T00_54
-		MOV	AX,DS:EdEndBf.Lo
-		MOV	CX,DS:EdEndBf.Hi
-		SUB	AX,DS:EdOffst.Lo
-		SBB	CX,DS:EdOffst.Hi
-		SUB	AX,DS:EdSizLn
-		SBB	CX,SI
-		ADD	BX,AX
-		ADC	DX,CX
-		CMP	DX,10h
-		JB	T00_54
-		MOV	BX,SI
-		MOV	DX,SI
-T00_54:		MOV	CX,BX
+		CALL	EdFree
+		MOV	CX,BX
 		MOV	BX,DX
 		MOV	DI,OFFSET TmpBuf
 		MOV	AL,3
@@ -677,7 +666,7 @@ T00_73:		CALL	InWind
 		MOV	DS:EdHex1,0
 		SUB	CX,BX
 		MOV	AL,CL
-		CBW
+		MOV	AH,0
 		CMP	DS:EdTxHex,0
 		JNZ	T00_74
 		ADD	AX,DS:EdCol0
@@ -773,7 +762,10 @@ T01_03:		CMP	DS:EdSizLn,LenEdit
 		JB	T01_04
 		CALL	T51_00
 		CALL	T50_00
-T01_04:		INC	DS:EdSizLn
+T01_04:		MOV	CX,1
+		CALL	EdRoom
+		JC	T01_02
+		INC	DS:EdSizLn
 		MOV	BX,DS:EdCursr
 		ADD	BX,OFFSET EditBuf
 		MOV	SI,OFFSET EditBuf[LenEdit-2]
@@ -846,7 +838,10 @@ T02_00:		CMP	DS:EdSizLn,LenEdit-1	; Enter
 		JB	T02_01
 		CALL	T51_00
 		CALL	T50_00
-T02_01:		ADD	DS:EdSizLn,2
+T02_01:		MOV	CX,2
+		CALL	EdRoom
+		JC	T01_02
+		ADD	DS:EdSizLn,2
 		MOV	BX,DS:EdCursr
 		ADD	BX,OFFSET EditBuf
 		MOV	SI,OFFSET EditBuf[LenEdit-3]
@@ -1191,7 +1186,8 @@ T20_03:		SUB	DS:EdSizLn,AX
 		MOV	DS:EdUpdat,1
 		MOV	DS:EdChng,1
 T20_04:		JMP	T00_20
-T20_05:		MOV	BX,DS:EdOffst.Lo
+T20_05:		CALL	T51_00			; Join with the next line
+		MOV	BX,DS:EdOffst.Lo
 		MOV	DX,DS:EdOffst.Hi
 		CALL	T61_00
 		CALL	T53_00
@@ -1201,11 +1197,25 @@ T20_05:		MOV	BX,DS:EdOffst.Lo
 		POP	DS
 		MOV	DS:EdUndo,2
 		MOV	WORD PTR DS:UndoBuf[0],0A0Dh
+		PUSH	DS:EdOffst.Hi
+		PUSH	DS:EdOffst.Lo
+		MOV	DS:EdEndBf.Lo,BX	; Only the line end goes: the line
+		MOV	DS:EdEndBf.Hi,DX	; may be longer than the buffer
+		SUB	BX,2
+		SBB	DX,0
+		MOV	DS:EdOffst.Lo,BX
+		MOV	DS:EdOffst.Hi,DX
+		MOV	DS:EdSizLn,0
+		MOV	DS:EdUpdat,1
+		CALL	T51_00
+		POP	DS:EdOffst.Lo
+		POP	DS:EdOffst.Hi
+		JMP	T20_11
 T20_06:		MOV	DS:EdEndBf.Lo,BX
 		MOV	DS:EdEndBf.Hi,DX
 		MOV	DS:EdUpdat,1
 		CALL	T51_00
-		CALL	T50_00
+T20_11:		CALL	T50_00
 		OR	AX,AX
 		JZ	T20_10
 		CALL	T73_00
@@ -1335,23 +1345,8 @@ T24_00:		CMP	DS:EdTxHex,0		; ^K
 		JNZ	T24_03
 		CMP	DS:EdWhole,0
 		JNZ	T24_02
-		CALL	T51_00
-		CALL	T50_00
-		MOV	BX,DS:EdOffst.Lo
-		MOV	DX,DS:EdOffst.Hi
-		CALL	T61_00
-		CALL	T53_00
-		MOV	BX,ES:EdLen.Lo
-		MOV	DX,ES:EdLen.Hi
-		JC	T24_01
-		CALL	T60_00
-		SUB	BX,2
-		SBB	DX,0
-T24_01:		PUSH	ES
-		POP	DS
-		MOV	DS:EdEndBf.Lo,BX
-		MOV	DS:EdEndBf.Hi,DX
-		MOV	DS:EdWhole,1
+		CALL	T51_00			; Of a longer line, only the part
+		CALL	T50_00			; that fits into UndoBuf goes
 T24_02:		MOV	SI,DS:EdSizLn
 		MOV	DI,DS:EdCursr
 		CMP	DI,SI
@@ -1367,6 +1362,10 @@ T25_00:		CMP	DS:EdTxHex,0		; ^Y
 		JNZ	T25_01
 		CALL	T51_00
 		CALL	T50_00
+		CMP	DS:EdWhole,0
+		JNZ	T25_01
+		MOV	DS:EdCursr,0		; As ^K
+		JMP	T24_02
 T25_01:		MOV	SI,OFFSET EditBuf
 		MOV	DI,OFFSET UndoBuf
 		MOV	CX,DS:EdSizLn
@@ -1395,6 +1394,8 @@ T26_00:		CMP	DS:EdTxHex,0		; ^U
 		JNZ	T26_03
 		MOV	CX,DS:EdUndo
 		JCXZ	T26_03
+		CALL	EdRoom
+		JC	T26_03
 		CMP	CX,2
 		JB	T26_01
 		MOV	BX,CX
@@ -1425,6 +1426,7 @@ T26_02:		POP	CX
 		MOV	SI,OFFSET UndoBuf
 		REP	MOVSB
 		MOV	DS:EdUpdat,1
+		MOV	DS:EdChng,1
 		JMP	T08_01
 T26_03:		JMP	T00_20
 T26_04:		CALL	T51_00
@@ -1520,6 +1522,12 @@ T32_00:		CMP	DS:SrchStr,0		; Shift F7 - continue search
 		MOV	DX,DS:EdOffst.Hi
 		ADD	BX,DS:EdCursr
 		ADC	DX,0
+		CMP	BX,DS:EdFndCur.Lo	; The cursor may not have reached the
+		JNE	T32_01			; text that was found in a long line
+		CMP	DX,DS:EdFndCur.Hi
+		JNE	T32_01
+		MOV	BX,DS:EdFound.Lo
+		MOV	DX,DS:EdFound.Hi
 T32_01:		CALL	TstBrk
 		JC	T32_07
 		MOV	AX,ES:EdLen.Lo
@@ -1575,12 +1583,20 @@ T32_08:		ADD	BX,SI
 		AND	BX,0Fh
 		MOV	DS:EdCursr,BX
 		JMP	T32_07
-T32_06:		MOV	AX,BX
+T32_06:		MOV	DS:EdFound.Lo,BX
+		MOV	DS:EdFound.Hi,DX
+		MOV	AX,BX
 		MOV	CX,DX
 		MOV	BX,DS:EdOffst.Lo
 		MOV	DX,DS:EdOffst.Hi
 		MOV	DI,DS:EdLine
 		CALL	T56_00
+		MOV	BX,DS:EdOffst.Lo
+		MOV	DX,DS:EdOffst.Hi
+		ADD	BX,DS:EdCursr
+		ADC	DX,0
+		MOV	DS:EdFndCur.Lo,BX
+		MOV	DS:EdFndCur.Hi,DX
 T32_07:		PUSH	ES
 		POP	DS
 		CALL	T50_00
@@ -1597,7 +1613,19 @@ T33_01:		MOV	SI,OFFSET SourceFile
 		CALL	Dialog
 		JNE	T34_02
 		CMP	DS:SourceFile,0
-		JNE	T34_03
+		JE	T33_02
+		MOV	DX,OFFSET SourceFile	; Ask before writing over a file
+		CALL	ChgDisk
+		JC	T33_02
+		MOV	AX,4300h
+		CALL	Intr21
+		JC	T34_03
+		TEST	CL,fa_RO OR fa_DIR	; They are refused or asked for later
+		JNZ	T34_03
+		MOV	DX,OFFSET ReadEdit_T
+		MOV	BP,OFFSET SavEx_B
+		CALL	Dialog
+		JE	T34_03
 T33_02:		MOV	SI,OFFSET LineBuf2	; The file keeps its name
 		MOV	DI,OFFSET SourceFile
 		MOV	CX,LenStrFull+2
@@ -1725,6 +1753,7 @@ T51_02:		PUSH	DS
 		POP	DS
 		MOV	DS:EdUpdat,0
 		MOV	DS:EdChng,1
+		MOV	DS:EdFndCur.Hi,0FFFFh	; The offsets change
 		MOV	BX,DS:EdEndBf.Lo
 		MOV	DX,DS:EdEndBf.Hi
 		SUB	BX,DS:EdOffst.Lo
@@ -1757,7 +1786,7 @@ T51_10:		SUB	BX,CX			; Compress
 		MOV	BX,0FF0h
 		CLD
 		JMP	T51_30
-T51_20:		SUB	CX,BX			; Expand
+T51_20:		SUB	CX,BX			; Expand, EdRoom has checked the space
 		PUSH	CX
 		MOV	BX,ES:EdLen.Lo
 		MOV	DX,ES:EdLen.Hi
@@ -1765,32 +1794,7 @@ T51_20:		SUB	CX,BX			; Expand
 		ADC	DX,0
 		CALL	T61_00
 		MOV	BP,DS
-		MOV	AX,ES:EdSpace
-		ADD	AX,ES:EdSeg
-		CMP	BP,AX
-		JB	T51_22
-		MOV	ES:EdScrn,1
-		CALL	Beep
-		MOV	BP,AX
-		DEC	BP
-		MOV	SI,0Fh
-		MOV	DS,BP
-		CALL	T60_00
-		PUSH	DX
-		PUSH	BX
-		SUB	BX,ES:EdOffst.Lo
-		SBB	DX,ES:EdOffst.Hi
-		JNE	T51_21
-		CMP	BX,ES:EdSizLn
-		JAE	T51_21
-		MOV	ES:EdSizLn,BX
-T51_21:		POP	BX
-		POP	DX
-		POP	AX
-		MOV	AX,BX
-		SUB	AX,ES:EdLen.Lo
-		PUSH	AX
-T51_22:		SUB	BP,0FFFh
+		SUB	BP,0FFFh
 		LEA	DI,[SI+0FFF0h]
 		SUB	BX,CX
 		SBB	DX,0
@@ -2450,7 +2454,7 @@ T73_10:
 		MOV	BX,DS:EdSizLn
 		SUB	BX,DS:EdCursr
 		MOV	AL,DS:EdSize.X
-		CBW
+		MOV	AH,0
 		ADD	AX,DS:EdCol0
 		SUB	AX,DS:EdCol
 		CMP	BX,AX
@@ -2526,6 +2530,57 @@ T75_00:		PUSH	BX
 		JMP	EdPutN
 
 ;---------------------------------------------------------------
+;	Free space for the text
+;	Return:	DX BX - bytes
+;---------------------------------------------------------------
+EdFree:		PUSH	AX
+		PUSH	CX
+		PUSH	SI
+		MOV	AX,ES:EdSpace
+		ADD	AX,ES:EdSeg
+		MOV	DS,AX
+		XOR	SI,SI
+		CALL	T60_00
+		PUSH	ES
+		POP	DS
+		SUB	BX,DS:EdLen.Lo
+		SBB	DX,DS:EdLen.Hi
+		CMP	DS:EdTxHex,0
+		JNZ	EdFree1
+		MOV	AX,DS:EdEndBf.Lo	; The line is not written back yet
+		MOV	CX,DS:EdEndBf.Hi
+		SUB	AX,DS:EdOffst.Lo
+		SBB	CX,DS:EdOffst.Hi
+		SUB	AX,DS:EdSizLn
+		SBB	CX,SI
+		ADD	BX,AX
+		ADC	DX,CX
+EdFree1:	POP	SI
+		POP	CX
+		POP	AX
+		RETN
+
+;---------------------------------------------------------------
+;	Is there room for more text ?
+;		   CX - bytes
+;	Return:	   CY - no; it beeps
+;---------------------------------------------------------------
+EdRoom:		PUSH	DX
+		PUSH	BX
+		CALL	EdFree
+		OR	DX,DX
+		JNE	EdRoom1
+		CMP	CX,BX
+		JB	EdRoom1
+		CALL	Beep
+		STC
+		JMP	EdRoom2
+EdRoom1:	CLC
+EdRoom2:	POP	BX
+		POP	DX
+		RETN
+
+;---------------------------------------------------------------
 ;	Is there a line end ?
 ;		DS:SI - behind it (IsCrLf0)
 ;		DS:SI - before it (IsCrLfS)
@@ -2583,10 +2638,13 @@ T80_00:		CALL	T51_00
 		JC	T80_06
 		MOV	AX,4300h
 		CALL	Intr21
-		JNC	T80_01
+		JNC	T80_14
 		CMP	AX,WORD PTR 2
 		JNE	T80_03
 		XOR	CX,CX
+		JMP	T80_01
+T80_14:		CALL	EdFits			; Keep the old file if the new one
+		JC	T80_05			; has no room
 T80_01:		AND	CX,3Fh
 		OR	CL,20h
 		MOV	BX,CX
@@ -2695,6 +2753,88 @@ T80_13:		PUSHF
 		CALL	Window
 		POPF
 		RETN
+
+;---------------------------------------------------------------
+;	Is there room on the disk to write the text over SourceFile ?
+;	Return:	   CY - no
+;---------------------------------------------------------------
+EdFits:		PUSH	BP
+		PUSH	CX
+		SUB	SP,12			; Cluster, total, free
+		MOV	BP,SP
+		MOV	DX,OFFSET SourceFile	; Size of the old file
+		MOV	AX,3D00h
+		CALL	Intr21
+		JC	EdFit3
+		MOV	BX,AX
+		XOR	CX,CX
+		XOR	DX,DX
+		MOV	AX,4202h
+		CALL	Intr21
+		PUSHF
+		PUSH	AX
+		MOV	AH,3Eh
+		CALL	Intr21
+		POP	AX
+		POPF
+		JC	EdFit3
+		CMP	DX,DS:EdLen.Hi
+		JA	EdFit3
+		JB	EdFit1
+		CMP	AX,DS:EdLen.Lo
+		JAE	EdFit3
+EdFit1:		PUSH	DX
+		PUSH	AX
+		MOV	AL,DS:SourceFile[0]
+		CMP	DS:SourceFile[1],':'
+		JE	EdFit2
+		MOV	AL,DS:DosPath[0]
+EdFit2:		CALL	UpCase
+		MOV	DI,BP
+		PUSH	ES
+		PUSH	SS			; The stack has its own segment
+		POP	ES
+		CALL	GetDiskInfo
+		POP	ES
+		POP	AX
+		POP	DX
+		JC	EdFit3
+		CMP	WORD PTR [BP+10],0
+		JNE	EdFit3
+		MOV	CX,[BP+0]
+		OR	CX,[BP+2]
+		JE	EdFit3
+		CALL	EdClust
+		MOV	SI,CX
+		MOV	AX,DS:EdLen.Lo
+		MOV	DX,DS:EdLen.Hi
+		CALL	EdClust
+		SUB	CX,SI
+		CMP	[BP+8],CX
+		JMP	EdFit4
+EdFit3:		CLC				; Not known: try
+EdFit4:		LAHF
+		ADD	SP,12
+		SAHF
+		POP	CX
+		POP	BP
+		RETN
+
+;---------------------------------------------------------------
+;	Number of clusters
+;		DX:AX - bytes, less than 1M
+;		SS:BP - size of a cluster (DD)
+;	Return:	   CX
+;---------------------------------------------------------------
+EdClust:	XOR	CX,CX
+EdClu1:		MOV	BX,AX
+		OR	BX,DX
+		JE	EdClu2
+		INC	CX
+		SUB	AX,[BP+0]
+		SBB	DX,[BP+2]
+		JNC	EdClu1
+EdClu2:		RETN
 
 ;---------------------------------------------------------------
 ;	Delete the file that was extracted for the editor
