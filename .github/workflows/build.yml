@@ -54,6 +54,7 @@ jobs:
           path: |
             build/${{ matrix.version }}/*.COM
             build/${{ matrix.version }}/*.OVL
+            build/${{ matrix.version }}/*.HLP
             build/${{ matrix.version }}/jwasm/*.COM
             build/${{ matrix.version }}/stage/build.log
             build/${{ matrix.version }}/stage/debugcon.log
@@ -72,6 +73,7 @@ jobs:
           out, src = sys.argv[1], sys.argv[2]
           files = sorted(glob.glob(os.path.join(src, "*.COM")) +
                          glob.glob(os.path.join(src, "*.OVL")) +
+                         glob.glob(os.path.join(src, "*.HLP")) +
                          glob.glob(os.path.join(src, "jwasm", "*.COM")))
           with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
               for f in files:

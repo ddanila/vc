@@ -762,6 +762,7 @@ Dialog		PROC	FAR	USES	BX CX DX SI DI
 		MOV	AL,0
 		MOV	ES:Quote,AL
 		XCHG	ES:MinMnuFlag,AL
+		MOV	AH,ES:HlpPage
 		PUSH	AX
 		CALL	AdjustCursorSize
 		PUSH	CX
@@ -1109,7 +1110,7 @@ DialogHelp::
 ELSE
 DialogHelp:
 ENDIF
-;		CALL	Help			; Help
+		CALL	Help			; Help
 		JMP	@@DialNext
 IFDEF	__JWASM__
 DialogTab::
@@ -1441,6 +1442,7 @@ ENDIF
 		CMP	AL,0
 		POP	BX
 		MOV	ES:MinMnuFlag,BL
+		MOV	ES:HlpPage,BH
 		RET
 Dialog		ENDP
 

@@ -1,0 +1,1689 @@
+===  About the Commander
+^bAbout the Commander^b
+ The Commander was created by ^bVsevolod V. Volkov^b.
+ Official homepage:{4}^bhttp://come.to/volkov^b
+ E-mail address:{7}^bvc@vvv.kiev.ua^b
+
+ There are some new useful features:
+
+{5}•  The  Commander  allows  you to select, copy, move and
+{8}delete ^udirectories^u as well as files.
+
+{5}•  Files can have ^ulong names^u where DOS provides them.
+
+{5}•  The ^uMemory info^u  command  lists  the  memory-resident
+{8}programs which are currently occupying system memory.
+{8}It  allows  you  to  remove TSRs which were installed
+{8}after loading the Commander.
+
+{5}•  The  built-in viewer and editor have two modes: ^uASCII^u
+{8}and ^uhexadecimal^u.
+
+{5}•  ^uFind files^u  command  allows  to search the current or
+{8}specified directory of one drive or  all  unremovable
+{8}drives for files not only by name, but by contents.
+
+{5}•  You can choose  full-resident or small mode by ^uMemory^u
+{8}^uallocation^u option and execute  programs in small mode
+{8}when in full-resident mode by using ^uShift-Enter^u.
+
+{5}•  While  setting  file  attributes, you can change ^uDate^u
+{8}and ^uTime^u of file or group of files.
+
+{5}•  You can type a name of DOS's command or batch file in
+{8}command  line  to  execute it ^uautomatically^u when  the
+{8}Commander starts.
+
+{5}•  The Commander supports ^umain^u and ^ulocal^u extension files,
+{8}which  associate  programs, viewers and editors  with
+{8}file extensions.
+
+{5}•  The  Commander  allows  you  to  calculate  sizes  of
+{8}directories.
+
+ Special thanks to ^bJohn Socha^b for excellent idea.
+===  Keyboard reference
+^bKeyboard reference^b
+ ^uPanels^u
+{3}Switch panels{19}^uTab^u
+{3}Panels on/off{19}^u^^O^u
+{3}Toggle inactive panel on/off{4}^u^^P^u
+{3}Swap panels{21}^u^^U^u
+{3}Compare directories{13}^u^^C^u
+{3}Toggle status panel{13}^u^^L^u
+{3}Toggle tree panel{15}^u^^Z^u
+{3}Toggle function key bar on/off  ^u^^B^u
+{3}Reread directory/tree{11}^u^^R^u
+{3}Long/short names{16}^u^^N^u
+{3}Filter{26}^u^^F^u
+{3}Show/hide hidden/system files{3}^u^^H^u
+{3}File attributes{17}^u^^A^u
+{3}Select/unselect a file{10}^uIns^u
+{3}cd \{28}^u^^\^u
+{3}Select group{20}^uGray +^u
+{3}Unselect group{18}^uGray -^u
+{3}Invert group{20}^uGray *^u  when command line
+{43}is empty
+{3}Restore selection{15}^u^^M^u
+
+──────────────────────── ^bCommand line^b ────────────────────────
+ ^uCursor movement^u{17}^uDelete^u
+{3}Character left{4}^u^^S^u{12}Char left{8}^uBS^u
+{3}Character right{3}^u^^D^u{12}Under cursor{5}^u^^G^u or ^uDel^u
+{3}Word left{9}^u^^←^u{12}Word left{8}^u^^W^u or ^u^^BS^u
+{3}Word right{8}^u^^→^u{12}Word right{7}^u^^T^u
+{3}Start of line{5}^u^^Home^u{9}Line{13}^u^^Y^u
+{3}End of line{7}^u^^End^u{10}To end of line{3}^u^^K^u
+
+ ^uHistory commands^u
+{3}Previous command  ^u^^E^u  or  ^u↑^u when both panels off
+{3}Next command{6}^u^^X^u  or  ^u↓^u when both panels off
+{3}Recent command{4}^uchars + ^^Enter^u
+
+ ^uOther^u
+{3}Insert selected files{11}^u^^I^u
+{3}Insert pathname of left panel{3}^u^^[^u
+{3}Insert pathname of right panel  ^u^^]^u
+{3}Quote next character{12}^u^^Q^u
+===  View -- Keyboard reference
+^bView (1/2) -- Keyboard reference^b
+^uCursor movement^u
+  Character left{19}^u^^S^u{3}or  ^u←^u
+  Character right{18}^u^^D^u{3}or  ^u→^u
+  40 characters left{15}^u^^A^u{3}or  ^u^^←^u
+  40 characters right{14}^u^^F^u{3}or  ^u^^→^u
+  Line up{26}^u^^E^u{3}or  ^u↑^u
+  Line down{24}^u^^X^u{3}or  ^u↓^u
+  Page up{26}^u^^R^u{3}or  ^uPgUp^u
+  Page down{24}^u^^C^u{3}or  ^uPgDn^u
+  Start of file{20}^uHome^u or  ^u^^Home^u
+  End of file{22}^uEnd^u  or  ^u^^End^u
+──────────────────────────────────────────────────────────────
+^uFunction keys^u
+  Help{12}^uF1^u{11}Search{12}^uF7^u
+  Wrap / Unwrap{3}^uF2^u{11}Continue search{3}^uShift-F7^u
+  Go to offset{3}^uF5^u{11}Search back{7}^uCtrl-F7^u
+  Character table for text in another code page:  ^uF8^u
+  ASCII / Hex{5}^uF4^u, ^uEnter^u{4}Quit{14}^uF10^u, ^uF3^u, ^uEsc^u
+===  View -- Status line
+^bView (2/2) -- Status line^b
+^uStatus Line^u
+
+{16}Beginning column ──┐
+{35}▼
+  ^rView: filename.ext{11}Col 0{5}3,287 Bytes{3}27% ^r
+{44}▲
+{27}Size of file ────┘
+===  Edit -- Keyboard reference
+^bEdit (1/2) -- Keyboard reference^b
+^uCursor movement^u{15}│  ^uDelete^u
+  Char left{6}^u^^S^u  or  ^u←^u{4}│{4}Char left{6}^uBS^u
+  Char right{5}^u^^D^u  or  ^u→^u{4}│{4}Under cursor{3}^u^^G^u  or  ^uDel^u
+  Word left{6}^u^^A^u  or  ^u^^←^u{3}│{4}Word left{6}^u^^W^u  or  ^u^^BS^u
+  Word right{5}^u^^F^u  or  ^u^^→^u{3}│{4}Word right{5}^u^^T^u
+  Line up{8}^u^^E^u  or  ^u↑^u{4}│{4}Line{11}^u^^Y^u
+  Line down{6}^u^^X^u  or  ^u↓^u{4}│{4}To end of line ^u^^K^u
+  Page up{8}^u^^R^u  or  ^uPgUp^u │{4}Undelete{7}^u^^U^u
+  Page down{6}^u^^C^u  or  ^uPgDn^u ├───────────────────────────────
+  Start of line  ^uHome^u{9}│  ^uOther^u
+  End of line{4}^uEnd^u{10}│{4}Quote next char  ^u^^Q^u
+  Start of file  ^u^^Home^u{8}│{4}Quit{13}^uEsc^u or ^uF10^u
+  End of file{4}^u^^End^u{9}│
+──────────────────────────────┴───────────────────────────────
+^uFunction keys^u
+  Help{10}^uF1^u{15}ASCII / Hex{8}^uF4^u
+  Save{10}^uF2^u{15}Save as...{9}^uShift-F2^u
+  Search{8}^uF7^u{15}Continue search{4}^uShift-F7^u
+  Quit{10}^uF10^u{14}Save and quit{6}^uShift-F10^u
+===  Edit -- Status line
+^bEdit (2/2) -- Status line^b
+^uStatus Line^u
+
+{8}File modified ──┐
+{24}▼
+  ^rEdit: filename.ext{4}*" Line 2{3}Col 3{3}449,268 Free{3}^r
+{25}▲{21}▲
+{6}Quote next char ───┘{6}Memory free ───┘
+===  Left/Right menu
+^bLeft/Right pull-down menus^b
+ The ^uLeft^u and ^uRight^u  menus  allow  you to change settings for
+ the left and right panels.
+
+{15}^uLeft^u ─────┐{10}┌─────── ^uRight^u
+{25}▼{10}▼
+{19}╔══^r Tree ^r══╗╔══ C:\ ══╗
+{19}║{10}║║{9}║
+{19}║{10}║║{9}║
+{19}║{10}║║{9}║
+{19}║{10}║║{9}║
+{19}╟──────────╢╟─────────╢
+{19}╚══════════╝╚═════════╝
+{19}C>_
+
+ The next few help screens describe each item in the ^uLeft^u and
+ ^uRight^u menus.
+=== {6}Brief/Full
+^bBrief/Full menu items^b
+ There  are  two ways to view files in a directory: ^uBrief^u  or
+ ^uFull^u. Brief  shows  three columns of files, while Full shows
+ one column of files, along with the size, date, and  time of
+ the file.
+
+{4}^uBrief Panel:^u
+{10}╔════════════╤═ C:\PATH ══╤════════════╗
+{10}║{4}^bName^b{4}│{4}^bName^b{4}│{4}^bName^b{4}║
+{10}║name1{4}ext│name2{4}ext│name3{3}░ext║
+
+{4}^uFull Panel:^u
+{10}╔════════════╤═ C:\PATH ════════╤══════╗
+{10}║{4}^bName^b{4}│{3}^bSize^b  │  ^bDate^b  │ ^bTime^b ║
+{10}║name1{4}ext│{5}1034│ 5-15-91│ 6:44p║
+
+{4}^uTo find a file:^u
+{8}Hold down ^uAlt^u key and type  the  first  letter of the
+{8}file  you  want  to  find. A ^uspeed-search^u dialog  box
+{8}appears at the bottom of the file panel:
+
+{19}╔══════════════════════╗
+{19}║ Search: ^ra_{10}^r ║
+{19}╚══════════════════════╝
+
+{8}At this point you can type more  letters of the  name
+{8}(you  don't  have  to  hold down ^uAlt^u).  Press ^uEsc^u  to
+{8}remove this dialog, or press ^uCtrl-Enter^u to search for
+{8}the next file that matches what you've typed so far.
+
+{3}^bNotes:^b
+{5}•  Hidden files are shown with ░ between  the  name  and
+{8}the extension.
+
+{5}•  The date and time format  used is determined  by  the
+{8}^u"country="^u statement  in  the  ^uconfig.sys^u  file.  For
+{8}example, if  you  set "country=41" (Switzerland), the
+{8}date and time will be shown as:
+
+{22}5.15.91  and  18:44
+=== {6}Info
+^bInfo panel^b{46}^uCtrl-L^u
+ The Info panel  displays information about computer's memory
+ and disk space.
+
+{11}╔════════════════ Info ════════════════╗
+{11}║  The Volkov Commander, Version 4.99 ║
+{11}╟──────────────────────────────────────╢
+{11}║{9}^b655,368^b Bytes Memory{9}║
+{11}║{10}^b435,188^b Bytes Free{10}║
+{11}║{3}Volume in drive ^bC:^b is ^bHARD DISK^b{4}║
+{11}║  ^b21,309,440^b total bytes on drive ^bC:^b  ║
+{11}║{3}^b7,145,472^b bytes free on drive ^bC:^b{3}║
+{11}║{5}^b47^b files use ^b282,624^b bytes in{4}║
+{11}║{17}C:\{18}║
+{11}╟──────────────────────────────────────╢
+{11}║{38}║
+{11}║  Directory information you type in.  ║
+{11}║{38}║
+{11}╚══════════════════════════════════════╝
+
+{3}^bNotes:^b
+{5}•  Pressing ^uF4^u or clicking inside the Dirinfo box allows
+{8}you to edit the information  inside  this  box.  This
+{8}information  is  stored  in a file  called ^udirinfo^u in
+{8}each{3}directory.  Press  ^uEsc^u  when  you're  finished
+{8}editing this box.
+
+{5}•  ^uCtrl-L^u will toggle the inactive panel between an Info
+{8}panel and what it used to be before (tree, file list).
+
+{5}•  The number of files, the size of these files, and the
+{8}directory all refer to the other  panel.  These lines
+{8}will  not be visible if the other panel is not a file
+{8}panel.
+=== {6}Tree
+^bTree panel^b{46}^uCtrl-Z^u
+ This panel displays a directory tree of the current drive.
+
+{4}^bTo change directories^b
+{8}Use the cursor keys or the mouse to change to another
+{8}directory (when the "Auto change directory" option is
+{8}checked in the General options).
+
+{8}If the "Auto change directory" isn't  checked, you'll
+{8}need to press ^uEnter^u or double-click with the mouse to
+{8}change directories.
+
+{4}^bTo find a directory^b
+{8}Hold down ^uAlt^u key and type the first  letter  of  the
+{8}directory you want to find. A ^bspeed-search^b dialog box
+{8}appears at the bottom of the tree panel:
+
+{19}╔══════════════════════╗
+{19}║ Search: ^ra_{10}^r ║
+{19}╚══════════════════════╝
+
+{8}At this point you can type  more  letters of the name
+{8}(you  don't  have  to  hold  down ^uAlt^u).  Press ^uEsc^u to
+{8}remove this dialog, or press ^uCtrl-Enter^u to search for
+{8}the  next directory that matches what you've typed so
+{8}far.
+
+{3}^bNote:^b  ^uCtrl-Z^u  will  toggle the inactive  panel  between a
+{10}Tree  panel  and  what  it used to be before (info,
+{10}file list).
+=== {6}Quick view
+^bQuick view panel^b{41}^uCtrl-Q^u
+ The Quick view panel displays the contents of the file under
+ the cursor bar of the other panel.
+
+ Switch to it with ^uTab^u to move through the file.
+
+{3}^bNote:^b  ^uCtrl-Q^u will  toggle  the  inactive panel between a
+{10}Quick view panel and what it used to be before.
+=== {6}On/Off
+^bOn/Off -- Toggle panel on/off^b{17}^uCtrl-F1^u, ^uCtrl-F2^u
+ ^uCtrl-F1^u -- Toggle left{15}^uCtrl-F2^u -- Toggle right
+
+ This command toggles the left or right panel on and off:
+
+  ┌─────────────────────┐{11}┌─────────────────────┐
+  │ ╔═ Tree ═╗╔═^r C:\ ^r═╗ │{11}│{11}╔═^r C:\ ^r═╗ │
+  │ ║{8}║║{7}║ │{11}│{11}║{7}║ │
+  │ ║{8}║║{7}║ │  Ctrl-F1  │{11}║{7}║ │
+  │ ║{8}║║{7}║ │{3}◄───►{3}│{11}║{7}║ │
+  │ ║{8}║║{7}║ │{11}│{11}║{7}║ │
+  │ ╟────────╢╟───────╢ │{11}│{11}╟───────╢ │
+  │ ╚════════╝╚═══════╝ │{11}│{11}╚═══════╝ │
+  │ C>_{17}│{11}│ C>_{17}│
+  └─────────────────────┘{11}└─────────────────────┘
+=== {6}Long names
+^bLong names^b{46}^uCtrl-N^u
+ This option  controls  whether a panel displays long or short
+ names of files. It is on by default.
+
+ A short name has up to 8 characters, a point, and up to 3 for
+ the extension. A long name may have up to 255 characters and
+ may contain spaces.
+
+ ^uAlt-Left^u and ^uAlt-Right^u  change  the width  of  long names in
+ the panel.
+
+{3}^bNotes:^b
+{5}•  Long names  need a DOS that provides them: a DOS window
+{8}of Windows 9x, or MS-DOS 7 with the  driver ^uDOSLFN^u. In
+{8}any other DOS there are only short names.
+
+{5}•  In a command  line, a name  with  spaces must be put in
+{8}quotation marks.
+=== {6}Sorting order for files
+^bSort order for files^b
+ You can control the order in which you  see  the  files in a
+ directory{3}using{3}the  second  group  of  options  in  the
+ ^uLeft^u/^uRight^u menus:
+
+{4}^uName^u{10}Sort files alphabetically by name.
+{4}^ueXtension^u{5}Sort  files  alphabetically  by  extension.
+{18}Files  with  the  same  extension  will  be
+{18}sorted by name.
+{4}^utiMe^u{10}Sort files by time, with  the  most  recent
+{18}files first. Files with the same time  will
+{18}be sorted alphabetically.
+{4}^uSize^u{10}Sort files by size, with the largest  files
+{18}first. Files with the  same  size  will  be
+{18}sorted alphabetically.
+{4}^uUnsorted^u{6}Show the files in the same order as the DOS
+{18}"dir" command shows the files.
+
+{3}^bNotes:^b
+{5}•  Directories will always appear in the directory panel
+{8}before any files (unless you've selected the ^uUnsorted^u
+{8}option).
+
+{5}•  Uppercase names are always directories, and lowercase
+{8}names are always files:
+
+{16}DIR_NAME{11}A directory name
+{16}file_name{10}A file name
+
+{5}•  The{3}file  names  and  directory{3}names  containing
+{8}national language letters will be displayed correctly
+{8}if  the  ^u"country="^u statement is set correctly in the
+{8}^uconfig.sys^u file.
+
+{5}•  If the  appropriate  panel (^uLeft^u or ^uRight^u) is neither
+{8}visible nor a file panel, selecting a sort order will
+{8}change it into a file panel.
+=== {6}Re-read a panel
+^bRe-read a panel^b{41}^uCtrl-R^u
+ This option allows you to re-read the information in a panel.
+ The following lists the information  re-read  for  different
+ panels, and mentions why you might want to use this option:
+
+{3}^uFull/Brief:^u  Re-read the directory.  This  is  useful when
+{16}you're looking at a floppy-disk drive and you
+{16}change the disk in the drive.
+
+{9}^uInfo:^u  Re-read the disk information and ^udirinfo^u file.
+
+{9}^uTree:^u  Re-scan  the  disk.  The  Commander  normally
+{16}keeps  the  directory  information  in a file
+{16}named ^u\treeinfo^u  for fast  access. If you
+{16}use  the  DOS  mkdir  or  rmdir  commands, or
+{16}if  another  program  creates  or  removes  a
+{16}directory, you can use this  option to update
+{16}the tree.
+
+{3}^bNote:^b  ^uCtrl-R^u will re-read the active panel.
+=== {6}Filter...
+^bFilter...^b{47}^uCtrl-F^u
+ The filter command allows you to control  what files you see
+ in the ^uLeft^u or ^uRight^u file panels.
+
+ There are three options:
+
+{10}╔════════ Filter ═════════╗
+{10}║ Select files to display ║
+{10}║  Custom: ^r_{11}^r{3}║
+{10}║{3}[ ] Hidden files{6}║
+{10}║{3}[ ] Executable files  ║{3}◄─── .com, .exe, and
+{10}╟─────────────────────────╢{8}.bat files only
+{10}║{3}[ Ok ]{3}[ Cancel ]{3}║
+{10}╚═════════════════════════╝
+
+^bCustom^b
+ Custom allows you to supply a DOS wildcard pattern to select
+ which files you view.
+
+^b[x] Hidden files^b
+ Check this box if you want to see hidden files (which appear
+ with a ░ between the name and extension).
+
+^b[x] Executable files^b
+ Shows only program and batch files. Turn  this option off if
+ you wish to see all files.
+
+^bDOS Wildcard Characters^b
+───────────────────────
+ DOS file names have two parts: the name (which  can be up to
+ 8 characters) and  the  extension (which  can  be  up  to  3
+ characters)  with  a  period{3}in{3}between.  For{3}example,
+ "filename.ext".
+
+{4}^u*^u{3}Matches any characters for the  rest of the  name  or
+{8}extension.  "a*" will  match "a", "ab", and "abc", as
+{8}well as many others.  `*' applies just to one part of
+{8}the  file  name, so "a*"  will ^unot^u match "ab.c".  Use
+{8}"a*.*" to find all files that start with `a' and have
+{8}any extension. (Note: "*a" will match  any  name, and
+{8}not just names with an `a' at the end  as  you  might
+{8}expect.)
+
+{4}^u?^u{3}Matches one character.  So "a?" will match "a", "ab",
+{8}"ac", etc. "????" will match any name with up to four
+{8}characters,  and "a*.??z" will  match  any  file name
+{8}starting with `a' and ending with `z'.
+=== {6}Drive...
+^bDrive...^b{40}^uAlt-F1^u, ^uAlt-F2^u
+ ^uAlt-F1^u  --  Left{27}^uAlt-F2^u  --  Right
+
+ This  menu item allows you to change  drives  quickly in the
+ left and right panels:
+
+{19}╔═══ Drive letter ════╗
+{19}║ Choose ^bright^b drive: ║
+{19}║{6}A{3}B  ^r C ^r{5}║
+{19}╚═════════════════════╝
+
+{3}^bNotes:^b
+{5}•  You can use ^uAlt-F1^u and ^uAlt-F2^u to quickly bring up the
+{8}drive list. You  can  then  type  the drive letter to
+{8}change to that drive.
+
+{5}•  If  you  have  only one floppy drive, you can control
+{8}whether  or  not  logical  drive B: is shown in drive
+{8}list.  Use  option  ^uShow  logical  drive B:^u  in  menu
+{8}^uGeneral...^u dialog box.
+
+{5}•  If  the  appropriate  panel is not a file panel, this
+{8}command will change it into a file panel for you.
+
+{5}•  If you specify a floppy disk  drive  that  is  empty,
+{8}you'll get an alert box after a short delay.  In this
+{8}dialog you can enter a new  drive  letter  and  press
+{8}^uEnter^u or press ^uEsc^u:
+
+{10}╔══════════════════ Error ══════════════════╗
+{10}║{6}Can't read the disk in drive A:{6}║
+{10}║  Press ENTER to try again, ESC to abort{3}║
+{10}║ or enter a different drive letter here ^rA^r: ║
+{10}╚═══════════════════════════════════════════╝
+{51}▲
+{20}Enter new drive letter here ───┘
+===  Files menu
+^bFiles menu^b
+ The ^uFiles^u menu  provides  access  to  the  commands  on  the
+ function  key  bar (in  case you turned it off with ^uCtrl-B^u),
+ as well as  some  other  commands  that  act  on  files  and
+ directories, or that allow you to select groups of files and
+ directories.
+
+{3}^bNotes:^b
+{5}•  Some functions (View, Edit, Copy, Rename or move, and
+{8}Delete) have  more  general  versions  that  you  can
+{8}access with the shifted function keys. See  help  for
+{8}each command for details.
+
+{5}•  You  can get the shifted versions of commands in this
+{8}menu by holding down the ^uShift^u key  when  you  select
+{8}the  menu  item (with  the keyboard or the mouse), or
+{8}using the shifted function key.
+=== {6}User menu
+^bUser menu^b{41}^uF2^u, ^uShift-F2^u
+ This command brings up a user menu, if you've  defined  one.
+ User menus have a list  of  user-defined  commands. You  can
+ choose commands by double-clicking with the mouse, by moving
+ the cursor  to a command and pressing ^uEnter^u, or pressing the
+ hot key to the left of the command:
+
+{21}╔═══ User Menu ═══╗
+{21}║ A{3}^r Command 1 ^r ║
+{21}║ F1{3}Command 2  ║
+{21}║{6}Command 3  ║
+{21}╚═════════════════╝
+{23}▲
+{23}└─── Hot-key
+
+ You create and modify  user menus  using  the ^uMenu file edit^u
+ command in the ^uCommands^u menu.
+
+{3}^bNotes:^b
+{5}•  There are two types of user  menus: ^uMain^u  and  ^uLocal^u.
+{8}The main user menu is stored in the same directory as
+{8}the Commander (or the directory pointed to by the  VC
+{8}environment variable). The local  user menu is a user
+{8}menu in the current  directory. This  allows  you  to
+{8}have a number of user-defined menus.
+
+{5}•  Pressing ^uShift-F2^u, or  holding  down the ^uShift^u key as
+{8}you  select  this  menu  item brings up the main User
+{8}menu.
+=== {6}View
+^bView^b{46}^uF3^u, ^uShift-F3^u
+ This  command displays the contents of a file on the screen.
+ The view screen is placed over the main Commander screen.
+
+{3}^bNotes:^b
+{5}•  You can create and maintain the extension file called
+{8}^uvcview.ext^u, which  associates  different viewers with
+{8}file  extensions.  Use  the  ^uViewer...^u  item  in  the
+{8}^uOptions^u menu to do it.
+
+{5}•  In general, you can use the ^ucursor^u, ^uPgUp^u, ^uPgDn^u, ^uHome^u,
+{8}and ^uEnd^u keys to move through  file's contents.
+
+{5}•  Pressing ^uShift-F3^u, or  holding  down the ^uShift^u key as
+{8}you select this menu item, brings  up  a  dialog  box
+{8}into which you can type the name of the file you want
+{8}to view:
+
+{12}╔═════════════════ View ══════════════════╗
+{12}║ View the file:{26}║
+{12}║ ^r_{38}^r ║
+{12}╚═════════════════════════════════════════╝
+=== {6}Edit
+^bEdit^b{46}^uF4^u, ^uShift-F4^u
+ This  command  loads the file under the cursor bar in a file
+ panel  into  the  Commander's  editor  (or an editor of your
+ choice, if you've set one up -- see note below).
+
+^bCreating a file:^b
+ To  create  a  new file, press ^uShift-F4^u and type in the name
+ for the new file. You'll see the following dialog:
+
+{18}╔═══════ Edit ════════╗
+{18}║ Can't find the file ║
+{18}║{5}somefile.ext{4}║
+{18}║ ^r New-file ^r  Cancel  ║
+{18}╚═════════════════════╝
+
+ Press ^uEnter^u to create a new file.
+
+{3}^bNotes:^b
+{5}•  You can create and maintain the extension file called
+{8}^uvcedit.ext^u, which associates different  editors  with
+{8}file  extensions.  Use  the  ^uEditor...^u  item  in  the
+{8}^uOptions^u menu to do it.
+
+{5}•  Pressing ^uShift-F4^u, or  holding  down the ^uShift^u key as
+{8}you select this menu item, brings  up  a  dialog  box
+{8}into which you can type the name of the file you want
+{8}to edit:
+
+{12}╔═════════════════ Edit ══════════════════╗
+{12}║ Edit the file:{26}║
+{12}║ ^r_{38}^r ║
+{12}╚═════════════════════════════════════════╝
+=== {6}Copy
+^bCopy^b{37}^uF5^u, ^uShift-F5^u, ^uCtrl-F5^u
+ The Copy command allows you to copy files and subdirectories.
+ There are four ways you can use this command:
+
+{5}•  You can copy the file or directory under  the  cursor
+{8}bar in a file panel.
+
+{5}•  You can copy a group of files  and  directories  that
+{8}you've marked  with  the  ^uIns^u  key  or  ^uSelect group^u,
+{8}^uUnselect group^u and ^uInvert group^u.
+
+{5}•  You can type in the name of the file  to  copy (or  a
+{8}group of files if you use  DOS  wildcard characters).
+{8}Press  ^uShift-F5^u  or hold down ^uShift^u when  you  select
+{8}^uCopy^u from the ^uFiles^u menu.
+
+{5}•  You can copy one file or directory under  the  cursor
+{8}bar even if some files and directories  were  marked.
+{8}Press  ^uCtrl-F5^u or hold down ^uCtrl^u when you select ^uCopy^u
+{8}from the ^uFiles^u menu.
+
+ Pressing ^uF5^u (or selecting ^uCopy^u) brings up a dialog box like:
+
+{6}╔═════════════════════ Copy ═════════════════════╗
+{6}║ Copy "somefile.ext" to{25}║
+{6}║ ^r_{45}^r ║
+{6}╟────────────────────────────────────────────────╢
+{6}║{7}[ Copy ]  [ F10-Tree ]  [ Cancel ]{7}║
+{6}╚════════════════════════════════════════════════╝
+
+ There  are  three  ways  you  can  select  where to copy the
+ file(s) to:
+
+{5}•  Type the name of the directory where you want to copy
+{8}the file or directory to (or  the name of a new  file
+{8}if you're copying one file).
+
+{5}•  Press ^uF10^u to bring  up a pop-up directory tree of the
+{8}target disk and select a directory  from  this  tree.
+{8}^uAlt-F10^u brings up directory tree of the current disk.
+
+{5}•  Set up the Commander so there are  two  file  panels,
+{8}with the inactive  panel  showing  the  directory  to
+{8}which you want to copy the files.
+
+{3}^bCanceling Copy:^b
+{8}Press ^uEsc^u at any time to stop copying files.
+
+{3}^bOverwriting or Appending Files:^b
+{8}If the target file already exists, you'll be asked to
+{8}choose overwriting or appending.
+
+{3}^bNote:^b  File  ^u\treeinfo^u  will be rescaned automatically
+{10}after copying directories.
+=== {6}Rename or move
+^bRename or Move^b{27}^uF6^u, ^uShift-F6^u, ^uCtrl-F6^u
+ This command  allows you to rename files and directories, or
+ to move  files and subdirectories  to  other  directories or
+ disk drives. There are four ways you can use this command:
+
+{5}•  You can rename or move the file or subdirectory under
+{8}the  cursor  bar in a file panel, or you can rename a
+{8}directory in a tree panel.
+
+{5}•  You  can  rename  or  move  a  group  of  files{3}and
+{8}directories that you've marked with the  ^uIns^u  key  or
+{8}^uSelect group^u, ^uUnselect group^u and ^uInvert group^u.
+
+{5}•  You can type in the name of the  file  to  rename  or
+{8}move (or a group of files if  you  use  DOS  wildcard
+{8}characters). Press ^uShift-F6^u or hold down  ^uShift^u  when
+{8}you select ^uRename or move^u from the ^uFiles^u menu.
+
+{5}•  You can rename or move one file or subdirectory under
+{8}the cursor bar  even if some  files  and  directories
+{8}were marked. Press ^uCtrl-F6^u or hold down ^uCtrl^u when you
+{8}select ^uRename or move^u from the ^uFiles^u menu.
+
+ Pressing ^uF6^u (or selecting ^uRename or move^u) brings up a dialog
+ box like:
+
+{6}╔════════════════════ Rename ════════════════════╗
+{6}║ Rename or move "somefile.ext" to{15}║
+{6}║ ^r_{45}^r ║
+{6}╟────────────────────────────────────────────────╢
+{6}║{7}[ Move ]  [ F10-Tree ]  [ Cancel ]{7}║
+{6}╚════════════════════════════════════════════════╝
+
+ There  are  three  ways  you  can  select  where to move the
+ file(s) to:
+
+{5}•  Type the name of the directory where you want to move
+{8}the file or directory to (or  the name of a new  file
+{8}if you're renaming a file).
+
+{5}•  Press ^uF10^u to bring  up a pop-up directory tree of the
+{8}target disk and select a directory  from  this  tree.
+{8}^uAlt-F10^u brings up directory tree of the current disk.
+
+{5}•  Set up the Commander so there are  two  file  panels,
+{8}with the inactive  panel  showing  the  directory  to
+{8}which you want to move the files.
+
+{3}^bCancelling Rename or Move:^b
+{8}Press  ^uEsc^u  at  any  time  to stop renaming or moving
+{8}files and directories.
+
+{3}^bOverwriting Files:^b
+{8}If  the  target  file(s) exist, you'll  be  asked for
+{8}confirmation.  You can choose between overwriting and
+{8}appending to files.
+
+{3}^bNote:^b  File  ^u\treeinfo^u  will be rescaned automatically
+{10}after renaming or moving directories.
+=== {6}Make directory
+^bMake directory^b{46}^uF7^u
+ This command  allows  you  to  create  directories (in  file
+ panels and in tree panels).
+
+ The new directory will be  a  subdirectory  of  the  current
+ directory unless you specify a full  path  name  or  another
+ drive letter.
+
+{3}^bNotes:^b
+{5}•  Without long names a name can be up to 8 characters,
+{8}and can have an extension up to 3 characters long.
+
+{5}•  File  ^u\treeinfo^u  will  be  rescaned automatically
+{8}after creating a directory.
+=== {6}Delete
+^bDelete^b{35}^uF8^u, ^uShift-F8^u, ^uCtrl-F8^u
+ This command  allows you to delete  files  and  directories.
+ There are four ways you can use this command:
+
+{5}•  You can delete the file or directory under the cursor
+{8}bar  in a file  panel, or  the  directory  under  the
+{8}cursor in a tree panel.
+
+{5}•  You can delete a group of files and directories  that
+{8}you've marked  with  the  ^uIns^u  key  or  ^uSelect group^u,
+{8}^uUnselect group^u and ^uInvert group^u.
+
+{5}•  You can type in  the name of the file to delete (or a
+{8}group of files if you  use DOS wildcard  characters).
+{8}Press ^uShift-F8^u or hold down  ^uShift^u  when  you  select
+{8}^uDelete^u  from  the  ^uFiles^u menu. Be careful, though, as
+{8}you can delete a lot of files when you use  the DOS *
+{8}wildcard character.
+
+{5}•  You can delete one file or directory under the cursor
+{8}bar even if some files and directories  were  marked.
+{8}Press  ^uCtrl-F8^u  or  hold  down  ^uCtrl^u  when you select
+{8}^uDelete^u from the ^uFiles^u menu.
+
+{3}^bRead-only files:^b
+{8}If a file is marked as read-only, you'll be asked for
+{8}confirmation before the Commander deletes the file.
+{8}^bHint:^b if you want to delete a group of files that are
+{8}marked read-only, use the ^uFile attributes^u  command in
+{8}the  ^uFiles^u  menu  to  clear  the  read-only attribute
+{8}beforehand.
+
+{3}^bNon-empty directories:^b
+{8}If a directory is  not  empty, you'll  be  asked  for
+{8}confirmation before  the Commander  deletes  it.  All
+{8}files and subdirectories in this  directory  will  be
+{8}deleted then.
+
+{3}^bNote:^b  File  ^u\treeinfo^u  will be rescaned automatically
+{10}after deleting directories.
+=== {6}File attributes
+^bFile attributes^b{41}^uCtrl-A^u
+ This command  allows you to change the attributes, date  and
+ time on files in file panels.
+
+^bA Single File:^b
+ If you change the attributes, date and  time  for  a  single
+ file, you'll see the following dialog box:
+
+{15}╔═════════ Attributes ═════════╗
+{15}║  Change file attributes for  ║
+{15}║{8}"somefile.ext"{8}║
+{15}║  [ ] Read only{4}Date{7}║
+{15}║  [x] Archive{6}^r5-15-1991 ^r ║
+{15}║  [ ] Hidden{7}Time{7}║
+{15}║  [ ] System{7}^r6:44:00p  ^r ║
+{15}╟──────────────────────────────╢
+{15}║{5}[ Set ]{3}[ Cancel ]{5}║
+{15}╚══════════════════════════════╝
+
+ The  attributes  currently  set  will  be shown with an 'x'.
+ Use the ^ucursor^u keys to move to the  attributes  you  want to
+ change, and  press  ^uSpace^u to turn an attribute on or off. To
+ change date and time, simply edit them.
+
+^bA Group of Files and Directories or a Single Directory:^b
+ If  you've selected a group of files and directories, you'll
+ be presented  with  a  similar dialog, but there will be two
+ columns of attributes:
+
+{12}║  ^bSet  Clear^b{23}║
+{12}║  [ ]  [ ] Read only{4}Date{7}║
+{12}║  [ ]  [ ] Archive{6}^r{10}^r ║
+{12}║  [ ]  [ ] Hidden{7}Time{7}║
+{12}║  [ ]  [ ] System{7}^r{10}^r ║
+
+ If you want to turn an attribute off for all selected files,
+ check the ^uSet^u box; if you want to clear  an attribute, check
+ the ^uClear^u box; otherwise, don't check  either  box  and  the
+ attribute  will not be changed.  To set date or time for all
+ selected files, just type them into their entry box.
+
+^bAttributes:^b
+ Here are some definitions for the four file attributes:
+
+{4}^uRead only^u{4}Files that are marked read only can be read,
+{17}but cannot be modified or deleted.
+
+{4}^uArchive^u{6}The archive bit is set whenever  you  modify
+{17}a file. It is  usually  cleared  by  back-up
+{17}programs after a file has been backed up.
+
+{4}^uHidden^u{7}Files that are marked hidden are not visible
+{17}using  DOS's  dir  command.  The{3}Commander
+{17}displays  hidden  files  with  a ░ character
+{17}between the name an extension  unless you've
+{17}unchecked the  ^uHidden files^u  option  in  the
+{17}^uFilter...^u dialog box.
+
+{4}^uSystem^u{7}System  files  are  reserved  for  some  DOS
+{17}files, such as  ^uibmbio.com^u and ^uibmdos.com^u or
+{17}^uio.sys^u  and  ^umsdos.sys^u. Such  files are also
+{17}not visible.
+
+{3}^bNotes:^b
+{5}•  If  you've  selected a directory, attributes  of  all
+{8}files in this directory will be changed.
+
+{5}•  The date and time format  used is determined  by  the
+{8}^u"country="^u statement  in  the  ^uconfig.sys^u  file.  For
+{8}example, if  you  set "country=41" (Switzerland), the
+{8}date and time will be shown as:
+
+{20}5.15.1991  and  18:44:00
+=== {6}Select group
+^bSelect/Unselect/Invert group^b{14}^uGray +^u, ^u-^u, ^u*^u, ^uCtrl-M^u
+ These  commands  allows you to select, unselect  and  invert
+ selection for a group  of  files.  A dialog box appears into
+ which  you can type DOS wildcard characters to specify which
+ files to select, unselect  or  invert.  For example, "*.doc"
+ selects all the files with the .doc extension.
+
+^bRestore Selection^b
+ This  command  can be used to restore a previously  selected
+ group.  So if you have just copied a group of files and want
+ to  copy  them  again to somewhere else  you can restore the
+ selection group and repeat the copy command.
+
+^bDOS Wildcard Characters^b
+───────────────────────
+ DOS file names have two parts: the name (which  can be up to
+ 8 characters) and  the  extension (which  can  be  up  to  3
+ characters)  with  a  period{3}in{3}between.  For{3}example,
+ "filename.ext".
+
+{4}^u*^u{3}Matches any characters for the  rest of the  name  or
+{8}extension.  "a*" will  match "a", "ab", and "abc", as
+{8}well as many others.  `*' applies just to one part of
+{8}the  file  name, so "a*"  will ^unot^u match "ab.c".  Use
+{8}"a*.*" to find all files that start with `a' and have
+{8}any extension. (Note: "*a" will match  any  name, and
+{8}not just names with an `a' at the end  as  you  might
+{8}expect.)
+
+{4}^u?^u{3}Matches one character.  So "a?" will match "a", "ab",
+{8}"ac", etc. "????" will match any name with up to four
+{8}characters,  and "a*.??z" will  match  any  file name
+{8}starting with `a' and ending with `z'.
+
+{3}^bNotes:^b
+{5}•  You can use ^uSelect group^u in conjunction with ^uUnselect^u
+{8}^ugroup^u, ^uInvert group^u  and  ^uIns^u (to  select/unselect  a
+{8}single file) to mark any group of files.
+
+{5}•  ^uSelect group^u and ^uInvert group^u commands  act  on files
+{8}only,  but  ^uUnselect group^u  command acts on files and
+{8}directories.
+=== {6}Quit
+^bQuit^b{55}^uF10^u
+ This command quits the Commander.
+===  Commands menu
+^bCommands pull-down menu^b
+ The Commands menu provides access to a number of commands in
+ the Commander. All the commands in this menu  are  described
+ in the following help screens.
+
+ There are three groups of commands in this pull-down menu:
+
+{4}^uCommands^u{6}The{3}first{3}group{3}contains{3}seven  DOS
+{18}enhancement  commands for quickly  changing
+{18}directories, editing  volume label, viewing
+{18}the  memory map,  scanning directory sizes,
+{18}finding{3}files,{3}recalling{3}recent{3}DOS
+{18}commands, and changing the number  of lines
+{18}on the screen.
+
+{4}^uPanels^u{8}These  three  commands act on the Left  and
+{18}Right panels to swap  the  left  and  right
+{18}panels, turn the panels on and off, and  to
+{18}compare{3}two{3}directories  to  find{3}the
+{18}differences.
+
+{4}^uMenu^u{10}This command is used to edit  the Menu file
+{18}^uVC.MNU^u containing the User-defined menus.
+=== {6}Tree
+^bTree^b{51}^uAlt-F10^u
+ This command pops-up a directory tree  that  allows  you  to
+ quickly  change to another  directory.
+
+{4}^bAction{8}Result^b
+{4}────────{6}───────────────────────────────────────────
+{4}^uCursor keys^u{3}Use the cursor  keys  to  move  around  the
+{18}directory tree (also Home, End, PgUp, PgDn).
+
+{4}^uEnter^u{9}Change to the directory under the cursor.
+
+{4}^uEsc^u{11}Cancel tree.
+
+{4}^uType^u{10}If you start typing, the cursor  will  move
+{18}to the first  directory  that  matches  the
+{18}characters  you  type.
+
+{4}^uF2^u{12}Rescan  tree.  Use if the tree  information
+{18}becomes out-of-date.
+
+ ────────────────────────────────────────────────────────────
+
+{3}^bNote:^b  The directory tree  is stored in file ^u\treeinfo^u
+{10}on  each  disk  for  fast  access since it can take
+{10}several seconds to scan entire directory structure.
+{10}The Commander automatically rescans this file  when
+{10}you create, rename, and  delete  directories  using
+{10}the Commander's commands.
+=== {6}Volume label
+^bVolume label^b{43}^uCtrl-F4^u
+ This command changes the disk volume label.  The disk volume
+ label is displayed on the ^uInfo^u panel and when you use  DOS's
+ DIR command.
+
+ Input  up  to  11  characters.{3}You{3}can  use  spaces  and
+ interesting  "high  bit"  ASCII  characters.  For  instance,
+ you can set a volume label to:
+
+{18}^bSTARTUP 1^b or ^bHARD DISK^b
+
+ Press  ^uEnter^u  to confirm your input or press  ^uEsc^u to cancel.
+ Input "empty" volume label to remove it from the disk.
+=== {6}Memory info
+^bMemory info^b{45}^uAlt-F5^u
+ This command lists the memory-resident  programs  which  are
+ currently occupying system memory.
+
+ The ^uAddress^u  column  is  the segment address of the start of
+ the program's memory block, in hexadecimal.
+ The ^uBlocks^u  identifies how many blocks of memory are used by
+ the program.
+ The ^uSize^u  column  lists  the  sum of the sizes of all memory
+ blocks allocated by the program.
+ The ^uProgram^u  column  identifies  the  program if its name is
+ available,  or specifies one of the DOS system area, Unknown
+ owner, or Free memory.
+ ^uHooked Vectors^u  lists the interrupt vectors which point into
+ memory owned by this program.
+
+ The resident programs which can be removed are marked by '•'.
+
+{4}^bAction{8}Result^b
+{4}────────{6}───────────────────────────────────────────
+{4}^uCursor keys^u{3}Use the cursor keys to scroll  through  the
+{18}list (use also Home, End, PgUp, PgDn).
+
+{4}^uIns^u{11}Select/unselect a program marked by '•'.
+
+{4}^uGray +, -^u{5}Select/unselect all programs which  can  be
+{18}removed.
+
+{4}^uEnter^u{9}Remove  selected{3}programs  or  a  program
+{18}currently pointed by the cursor.
+
+ ────────────────────────────────────────────────────────────
+
+{3}^bNotes:^b
+{5}•  TSR stands for Terminate and Stay Resident. This type
+{8}of program leaves all or part  of  itself  in  memory
+{8}when it returns control to DOS.
+
+{5}•  Often a TSR with a lower address  controls  interrupt
+{8}not listed here, but some other TSR (loaded after the
+{8}first) has  seized primary control of that interrupt.
+{8}Most  TSRs are  careful enough to pass control to the
+{8}previous owner.
+
+{5}•  If a TSR was removed from memory, it often  leaves  a
+{8}large block of unused memory in low RAM. That  memory
+{8}might be used by a smaller  program, but  it  is  not
+{8}available for a larger program. The  solution  is  to
+{8}load such a TSR last, and remove  it  before  loading
+{8}any other TSR.
+
+{5}•  You can remove TSRs which were loaded  after  loading
+{8}the  Commander.  To  install  the  resident  programs
+{8}automatically make a batch file, for example auto.bat,
+{8}including these TSRs and type it in command line when
+{8}the Commander starts:
+
+{27}VC auto.bat
+=== {6}Directory sizes
+^bDirectory sizes^b{41}^uAlt-F6^u
+ This  command  calculates the sizes of all subdirectories in
+ the current panel. The size of directory is the sum of sizes
+ of all files and subdirectories inside this directory.
+
+{6}Before the command:
+{10}╔════════════╤═ C:\PATH ════════╤══════╗
+{10}║{4}^bName^b{4}│{3}^bSize^b  │  ^bDate^b  │ ^bTime^b ║
+{10}║DIR1{5}EXT│►SUB-DIR◄│ 2-23-91│ 3:04p║
+{10}║DIR2{5}EXT│►SUB-DIR◄│ 2-23-91│ 3:05p║
+{10}║name1{4}ext│{5}1034│ 5-15-91│ 6:44p║
+
+{6}After the command:
+{10}╔════════════╤═ C:\PATH ════════╤══════╗
+{10}║{4}^bName^b{4}│{3}^bSize^b  │  ^bDate^b  │ ^bTime^b ║
+{10}║DIR1{5}EXT│  1393730│ 2-23-91│ 3:04p║
+{10}║DIR2{5}EXT│{3}728386│ 2-23-91│ 3:05p║
+{10}║name1{4}ext│{5}1034│ 5-15-91│ 6:44p║
+
+{3}^bNotes:^b
+{5}•  The sizes of directories are shown  until  the  panel
+{8}will be reread.
+
+{5}•  Use the ^uAuto directory sizes^u item in the ^uOptions^u menu
+{8}to automatic recalculation of the directory sizes.
+=== {6}Find Files
+^bFind files^b{46}^uAlt-F7^u
+ This command searches the current or specified directory for
+ files not only by name, but by contents. Type  the  filename
+ you wish to locate in the ^uFile Name^u text  box. You  can  use
+ DOS wildcard characters, described below.
+
+ To find files by ^bSearching for Text^b type a partial  word  or
+ short phrase (or any fragment of text) in the ^uContaining^u box
+ that you know to be contained in  the  misplaced  file. It's
+ best to keep it short and avoid word breaks (word processors
+ may insert a "soft return" between words). The  filespec  in
+ the File Name text box will limit your  search  and  this is
+ important on large-capacity drives.
+
+ As Find Files searches the  entire  disk, you  can  use  the
+ cursor keys to scroll through the list.
+
+ There  are  several  buttons at the  bottom  of  Find Files'
+ screen:
+
+{4}^bButton{8}Purpose^b
+{4}───────{7}───────────────────────────────────────────
+{4}^uStop^u{10}Stop the current search.
+
+{4}^uNew search^u{4}Start a new search.
+
+{4}^uGo to^u{9}Change to the directory of the  file  under
+{18}the cursor and move the cursor to that file.
+{18}This is a very quick way to ^umove to^u a file.
+
+{4}^uQuit^u{10}Quit{3}^uFind Files^u{3}and{3}go  back  to  the
+{18}Commander.
+
+^bDOS Wildcard Characters^b
+───────────────────────
+ DOS file names have two parts: the name (which  can be up to
+ 8 characters) and  the  extension (which  can  be  up  to  3
+ characters)  with  a  period{3}in{3}between.  For{3}example,
+ "filename.ext".
+
+{4}^u*^u{3}Matches any characters for the  rest of the  name  or
+{8}extension.  "a*" will  match "a", "ab", and "abc", as
+{8}well as many others.  `*' applies just to one part of
+{8}the  file  name, so "a*"  will ^unot^u match "ab.c".  Use
+{8}"a*.*" to find all files that start with `a' and have
+{8}any extension. (Note: "*a" will match  any  name, and
+{8}not just names with an `a' at the end  as  you  might
+{8}expect.)
+
+{4}^u?^u{3}Matches one character.  So "a?" will match "a", "ab",
+{8}"ac", etc. "????" will match any name with up to four
+{8}characters,  and "a*.??z" will  match  any  file name
+{8}starting with `a' and ending with `z'.
+
+ You may use ^u*:^u at the beginning of the ^uFile name^u  to specify
+ all non-removable drives.
+=== {6}History
+^bHistory^b{49}^uAlt-F8^u
+ This command brings up a list with  the  last  DOS  commands
+ that  you  have  issued in this Commander  session. Use  the
+ cursor keys (or double click with the mouse) to execute  one
+ of these commands again.
+
+{4}^bShortcut:^b  To recall a recent command, you can  type  the
+{15}first  few  letters of the command  and  press
+{15}^uCtrl-Enter^u. For example, to recall the command
+{15}"word somefile.doc",  type  "wo"  followed  by
+{15}^uCtrl-Enter^u.
+
+{15}This shortcut recalls the most recent  command
+{15}that starts with the letters you've typed.
+=== {6}EGA Lines
+^bEGA Lines^b{47}^uAlt-F9^u
+ This command  toggles  the  display  between 25- and 43-line
+ modes (on an EGA) or 25- and 50-line modes (on a VGA).
+
+ With  the  number of lines  increased, you'll be able to see
+ more on the screen when you're in the Commander.
+
+{3}^bNote:^b  On some systems, the ^uansi.sys^u driver (loaded in the
+{10}^uconfig.sys^u  file) will  limit  DOS's  output to the
+{10}first 25 lines of the screen. If  you  want  to use
+{10}more lines, you can remove the  ^uansi.sys^u  driver or
+{10}replace it with compatible version.
+=== {6}Video mode
+^bVideo mode^b{45}^uCtrl-F9^u
+ This command changes the video mode of the screen.
+=== {6}Swap panels
+^bSwap panels^b{45}^uCtrl-U^u
+ This command  changes the position of the two panels so that
+ the left  one appears on the right and the right one appears
+ on the left:
+
+{5}╔═^r Tree ^r═╗╔═ C:\ ═╗{15}╔═ C:\ ═╗╔═^r Tree ^r═╗
+{5}║{8}║║{7}║{15}║{7}║║{8}║
+{5}║{8}║║{7}║{4}Ctrl-U{5}║{7}║║{8}║
+{5}║{8}║║{7}║{4}◄────►{5}║{7}║║{8}║
+{5}║{8}║║{7}║{15}║{7}║║{8}║
+{5}╟────────╢╟───────╢{15}╟───────╢╟────────╢
+{5}╚════════╝╚═══════╝{15}╚═══════╝╚════════╝
+{5}C>_{31}C>_
+=== {6}Panels on/off
+^bPanels on/off^b{43}^uCtrl-O^u
+ This command toggles both panels on or off. When both panels
+ are off, DOS's screen output will become visible.
+
+{3}┌─────────────────────┐{11}┌─────────────────────┐
+{3}│ ╔═^r Tree ^r═╗╔═ C:\ ═╗ │{11}│{21}│
+{3}│ ║{8}║║{7}║ │{11}│{21}│
+{3}│ ║{8}║║{7}║ │  Ctrl-O{3}│{21}│
+{3}│ ║{8}║║{7}║ │  ◄────►{3}│{21}│
+{3}│ ║{8}║║{7}║ │{11}│{21}│
+{3}│ ╟────────╢╟───────╢ │{11}│{21}│
+{3}│ ╚════════╝╚═══════╝ │{11}│{21}│
+{3}│ C>_{17}│{11}│ C>_{17}│
+{3}└─────────────────────┘{11}└─────────────────────┘
+=== {6}Compare directories
+^bCompare directories^b{37}^uCtrl-C^u
+ This  command  compares  the  contents  of  the  directories
+ displayed in two panels. Files  found in one  directory  but
+ not the other are marked. Files that  have  been  created or
+ changed more recently in one than the other are also marked.
+ If the two directories are identical, the Commander displays
+ a message about this.
+
+ To  make{3}two{3}directories  identical,  use{3}the  ^uCompare^u
+ ^udirectories^u  command, then  press ^uF5^u, ^uEnter^u in each panel to
+ copy the newer or unique files to the other directory.
+
+{4}^bMarks:^b
+
+{6}1. Files  that have a more recent date than file in the
+{9}other panel.
+
+{6}2. Files that don't exist in the other panel.
+=== {6}Menu File Edit
+^bMenu file edit^b
+ This  command  allows to create  and  maintain  user-defined
+ menus, which  you  access  with  the  ^uF2^u  key (or  ^uUser menu^u
+ command in the ^uFiles^u menu):
+
+{21}╔════ User Menu ════╗
+{21}║ A{3}^r Command 1{3}^r ║
+{21}║ F1{3}Command 2{4}║
+{21}║{6}Command 3{4}║
+{21}║ F10  Another menu ║
+{21}╚═══════════════════╝
+{23}▲
+{23}└─── Hot-key
+
+ User-defined menus are like batch files, but  you  can  give
+ each "batch file" a long name.
+
+ The following file was used to create the menu above:
+
+{10}┌^rEdit: C:\progs\vc\vc.mnu{17}^r┐
+{10}│'Comment line{28}│
+{10}│a:  Command 1{28}│
+{10}│{7}DOS command{23}│
+{10}│{7}another DOS command{15}│
+{10}│f1: Command 2{28}│
+{10}│{7}@ a command{23}│
+{10}│Command 3{32}│
+{10}│{7}...{31}│
+{10}│f10: Another menu{24}│
+{10}│{7}C:\main.mnu{23}│
+{10}│{7}...{31}│
+{10}└─────────────────────────────────────────┘
+{11}▲
+{11}└─── First column in the Editor.
+
+ If you  wish  use  submenu, type  its  full  name  with  the
+ extension '.mnu'.
+
+ A comment line should have ^u'^u character in the first column.
+
+ You  can  type ^u@^u character  before any DOS command to cancel
+ output of the prompt and the command line.
+
+ Here are all the ^u!^u arguments that you can use in commands:
+
+{3}^bArgument{5}What{29}Example^b
+{3}────────{5}────────────────────────────{5}────────────
+{3}!.!{10}File name with the extension{5}filename.ext
+{3}!{12}File name, without extension{5}filename
+{3}!:{11}The current drive letter{9}A:
+{3}!\{11}The current path{17}\PATH
+{3}!~.!{9}Short name of the file{11}FILENA~1.EXT
+{3}!!{11}Insert the `!' character{9}!
+{3}!@{11}Create list of selected files{4}C:\VCLIST.000
+{3}!~@{10}The same, with short names
+{3}%.%{10}File name in the other panel{5}other.ext
+{3}%%{11}Insert the `%' character{9}%
+
+ ^u%^u  works like  ^u!^u, but for the other panel. In files from 4.05
+ write ^u%%^u where you need the ^u%^u character itself.
+
+ The list is a file like ^uVCLIST.000^u in the directory that the
+ ^uTEMP^u environment variable names. Without  ^uTEMP^u  it is in the
+ directory where the Commander was started.
+
+ Menu  titles start with a hot key (optional) followed by the
+ title you want to see in the pop-up menu. The  DOS  commands
+ are indented by spaces or tabs.
+
+{3}^bNotes:^b
+{5}•  There are two types of user  menus: ^uMain^u  and  ^uLocal^u.
+{8}The main user menu is stored in the same directory as
+{8}the Commander (or the directory pointed to  by the VC
+{8}environment variable). The local  user menu is a user
+{8}menu in the current  directory. This  allows  you  to
+{8}have a number  of  user-defined  menus, however  most
+{8}people just use the main menu.
+
+{5}•  If you use ^uF1^u in a user menu, it will run  that  menu
+{8}item rather than bring up the on-line help.
+===  Options pull-down menu
+^bOptions pull-down menu^b
+ The items in this pull-down  menu  allow  you to set various
+ parameters  of  Commander's  operation.  The  next  few help
+ screens describe them in more detail.
+=== {6}General...
+^bGeneral options^b
+ Use  the  ^ucursor^u  keys  to  move  to the option you want to
+ change, then use the ^uSpace^u bar to  change  it. Press ^uEnter^u to
+ accept the dialog box.
+
+^b[ ] Quick execute commands^b
+ Check this  option to execute DOS's commands  without  using
+ the ^ucommand.com^u file.  If you  have  some  problems, uncheck
+ this option.
+
+^bCommand shell options^b
+ These switches are passed to the command shell when it runs a
+ command.
+
+^b[x] Alternative viewer^b
+ There  are  two  ways to view the file: you can use built-in
+ viewer with  ^uAlt-F3^u  key or special external viewer with  ^uF3^u
+ key  if  it's  pointed  in  local  or  main  extension  file
+ ^uvcview.ext^u. This option swaps these two function keys.
+
+^b[x] Alternative editor^b
+ Swaps  two  function  keys ^uF4^u and ^uAlt-F4^u to call built-in or
+ external editor.
+
+^b[x] Auto save setup^b
+ When this option  is  checked, the Commander  will  remember
+ exactly how you set it up. Uncheck this option  if you  want
+ to use ^uShift-F9^u to save the settings.
+
+^b[x] Show logical drive B:^b
+ Computers with one floppy drive use it as A: and B:. Uncheck
+ this option to leave B: out of the list of drives.
+
+^b[x] Show short names in lower case^b
+ Uncheck this option to see short names as DOS stores them.
+=== {6}Interface...
+^bInterface options^b
+^bGeneral options^b
+{3}^uClock^u{19}Show the clock
+{3}^uPath prompt^u{13}Show the current path in the prompt,
+{27}not only the drive
+{3}^uMenu bar always visible^u  Not only while you use the menu
+{3}^uAlt alone selects menu^u{3}Uncheck it if a TSR needs ^uAlt^u
+{3}^uEsc toggles screen on/off^u ^uEsc^u works as ^uCtrl-O^u
+{3}^uClear keyboard buffer^u{4}Forget keys pressed too early for
+{27}a critical question is asked
+{3}^uConfirmation on quit^u{5}Ask before the Commander quits
+{3}^uError sound^u{14}Beep when an error occurs
+
+^bScreen colors^b
+ Black & White, Color, or Laptop for a screen that can't  show
+ colors.
+
+^bScreen output^b
+ Synchronized  access  avoids  snow on old color displays, but
+ it is slower.  Auto detect chooses it when it is necessary.
+
+^bMouse options^b
+{3}^uLeft-handed mouse^u{8}Swap the left and right buttons
+{3}^uFast mouse reset^u{9}Do not wait for the full reset
+
+^bZoom options^b
+{3}^uZooming boxes^u{12}Boxes "open up" from the center
+{3}^uZoom stages^u{14}Number of steps, from 2 to 10
+=== {6}Characters...
+^bCharacters^b
+ This dialog box  allows  you  to  choose  the characters the
+ Commander draws its screen with. It  may  be  necessary when
+ your national code page has letters in their places.
+
+^bBorders^b
+{3}Characters of the borders of panels and dialogs, and of the
+{3}pull-down menu.
+
+^bOther^b
+{3}Left/Right scroll,  scroll bars,  progress bars, pointers of
+{3}the mouse,  the mark for items  switched on, and  the  marks
+{3}for hidden and selected files.
+=== {6}Panels...
+^bPanel options^b
+^b[x] Ins moves down^b
+ When checked, the cursor bar will move down after you select
+ a file with the ^uIns^u key.
+
+^b[x] Ins calculates size of directory^b
+ The ^uIns^u key also calculates the size of a directory.
+
+^b[ ] Auto directory sizes^b
+ Sizes of directories are calculated  automatically  in  file
+ panels. When this option is unchecked, use ^uAlt-F6^u.
+
+^b[x] Unselect during group operations^b
+ Every file is unselected when the operation with it is done.
+
+^b[x] Highlight subdirectories^b
+ Show subdirectories by a different color.
+
+^b[x] Show hidden subdirectories^b
+ Show them in the tree panel, too.
+
+^b[x] Save TREEINFO in root directory^b
+^b[x] Save TREEINFO in home directory^b
+ The Commander saves  the tree of a disk in a file, so that it
+ need not read the whole disk  again. The home directory is the
+ one of the Commander.
+
+^b[x] Auto change directory^b
+ When checked, moving  the cursor bar  in a tree  panel  will
+ change to that directory after the time delay below. If it is
+ not checked, you'll have to press ^uEnter^u to change directory.
+=== {6}Descriptions...
+^bDescriptions^b
+ The Commander can show a description of every file, which  is
+ stored in a file of the same directory. Choose  ^uDescription^u in
+ the ^uLeft^u or ^uRight^u menu to see them.
+
+^bProcess descriptions^b
+ These options control whether descriptions  are  copied, moved
+ and deleted together with the files: never, only if  they are
+ displayed in the panel, or always.
+
+^bDescription files^b
+ Names of the files  with  descriptions,  separated by ^u;^u. The
+ default is ^udescript.ion;files.bbs^u.
+
+^bDirectory information files^b
+ Names of the files the Info panel displays, separated by ^u;^u.
+=== {6}Screen saver...
+^bScreen saver^b
+ The  Commander  blanks  your screen when no keyboard or mouse
+ activity occurs for some minutes. This version has no dialog
+ box to change the time.
+=== {6}Copy and Move...
+^bCopy and Move options^b
+^bDescriptions^b
+{3}^uAuto create descriptions^u
+{5}Create  the file  for  descriptions  in the target
+{5}directory if there is none.
+{3}^uDelete target description if source without description^u
+{5}Do not leave the description of a file that has been
+{5}overwritten.
+{3}^uAuto delete empty description files^u
+
+^bOS/2 options^b
+{3}^uCopy extended attributes^u
+{5}In a DOS box of OS/2.
+
+^bOther options^b
+{3}^uCheck target file and free space before copying^u
+{3}^uClear read-only attribute when copy from CD-ROM^u
+{5}All files on a CD-ROM are read-only.
+=== {6}Extension File Edit...
+^bExtension file edit...^b
+ This  command  is  used to create and maintain the extension
+ file, which associates programs with  file  extensions. This
+ feature  allows you to point-and-shoot (move the cursor to a
+ file and press ^uEnter^u, or double-click) on  a  file  to  load
+ that file into the application that created it.
+
+ Lines in the file consists of an extension, and the commands
+ to run on files with that extension:
+
+{8}┌──── Extension
+{8}│{12}┌──── Insert file name and extension
+{8}▼{12}▼
+{7}doc: word /c !.!
+{12}@ cls
+{12}└────┬────┘
+{14}Commands
+
+ tells the Commander to run  Microsoft Word  when  you  press
+ ^uEnter^u on a file that ends  in .doc (such as "somename.doc"),
+ and then to clear the screen.
+
+{11}╔════════════╤═{5}^uEnter^u
+ So for:{3}║{4}^bName^b{4}│{6}────►{3}"word /c somename.doc"
+{11}║^rsomename doc^r│{14}"cls"
+
+ A comment line should have ^u'^u character in the first column.
+
+ You  can  type ^u@^u character  before any DOS command to cancel
+ output of the prompt and the command line.
+
+ Here are all the ^u!^u arguments that you can use in commands:
+
+{3}^bArgument{5}What{29}Example^b
+{3}────────{5}───────────────────────────{6}────────────
+{3}!.!{10}File name with the extension{5}filename.ext
+{3}!{12}File name, without extension{5}filename
+{3}!:{11}The current drive letter{9}A:
+{3}!\{11}The current path{17}\PATH
+{3}!~.!{9}Short name of the file{11}FILENA~1.EXT
+{3}!!{11}Insert the `!' character{9}!
+{3}%.%{10}File name in the other panel{5}other.ext
+{3}%%{11}Insert the `%' character{9}%
+
+ ^u%^u  works like  ^u!^u, but for the other panel. In files from 4.05
+ write ^u%%^u where you need the ^u%^u character itself.
+
+{3}^bNotes:^b
+{5}•  You can use ":" to match any file without extension.
+
+{5}•  You can use DOS wildcard characters. So, for example,
+{8}"*:" will match any extension.
+
+{5}•  There  are  two  types  of  extension files: ^uMain^u and
+{8}^uLocal^u. The main extension file is stored in the  same
+{8}directory as the Commander (or the directory given by
+{8}the  VC environment  variable). The  local  extension
+{8}file is an extension file in the  current  directory.
+{8}This  allows  you to have a number of extension files
+{8}in different directories.
+=== {6}Viewers...
+^bViewers...^b
+ This command is used  to  create  and  maintain  the  viewer
+ extension file, which associates different viewers with file
+ extensions. This feature allows you to use different viewers
+ to view files with different extensions.
+
+ Lines in the  ^uvcview.ext^u  file consist of the extensions and
+ the  commands  to  view  files  with that extension (usually
+ these commands are viewers):
+
+{8}┌──── Extension
+{8}│{15}┌─── Insert file name and extension
+{8}▼{15}▼
+{7}dbf: dbview.exe !.!
+{12}@ cls
+{12}└─────┬──────┘
+{15}Commands
+
+ tells the Commander to run Data Base viewer when  you  press
+ ^uF3^u on a file that ends in .dbf (such as "somename.dbf"), and
+ then to clear the screen.
+
+ A comment line should have ^u'^u character in the first column.
+
+ You can type ^u@^u character before  any  DOS  command to cancel
+ output of the prompt and the command line.
+
+ Here are all the ^u!^u arguments that you can use in commands:
+
+{3}^bArgument{5}What{29}Example^b
+{3}────────{5}───────────────────────────{6}────────────
+{3}!.!{10}File name with the extension{5}filename.ext
+{3}!{12}File name, without extension{5}filename
+{3}!:{11}The current drive letter{9}A:
+{3}!\{11}The current path{17}\PATH
+{3}!~.!{9}Short name of the file{11}FILENA~1.EXT
+{3}!!{11}Insert the `!' character{9}!
+{3}%.%{10}File name in the other panel{5}other.ext
+{3}%%{11}Insert the `%' character{9}%
+
+ ^u%^u  works like  ^u!^u, but for the other panel. In files from 4.05
+ write ^u%%^u where you need the ^u%^u character itself.
+
+{3}^bNotes:^b
+{5}•  You can use ":" to match any file without extension.
+
+{5}•  You can use DOS wildcard characters. So, for example,
+{8}"*:" will match any extension.
+
+{5}•  There  are  two  types of viewer extension file: ^uMain^u
+{8}and ^uLocal^u. The main extension file is stored  in  the
+{8}same  directory as the  Commander (or  the  directory
+{8}pointed to by the VC environment variable). The local
+{8}extension file is an extension file  in  the  current
+{8}directory. This  allows  you  to  have  a  number  of
+{8}extension files in different directories.
+
+{5}•  There is  an  alternative  format  to  load  standard
+{8}viewers. The extension  file  item  must  consist  of
+{8}the extension and the viewer's name  with  extension.
+{8}You  should  not  use ^u@^u character  and  any  of the ^u!^u
+{8}arguments.  Specify  the drive letter and the path if
+{8}the  viewer  is  located  in  a  different  drive  or
+{8}directory than the Commander. For example:
+{19}dbf: c:\progs\dbview.exe
+
+{5}•  Press ^uAlt-F3^u to use the built-in viewer.
+
+{5}•  Option  ^uAlternative viewer^u  in  ^uAdvanced options^u menu
+{8}^uOptions^u  allows  you  to  swap  function  keys ^uF3^u and
+{8}^uAlt-F3^u.
+=== {6}Editors...
+^bEditors...^b
+ This command is used  to  create  and  maintain  the  editor
+ extension file, which associates different editors with file
+ extensions. This feature allows you to use different editors
+ to edit files with different extensions.
+
+ Lines in the ^uvcedit.ext^u file consists of the extensions, and
+ the  commands  to  edit  files  with that extension (usually
+ these commands are editors):
+
+{10}┌──── Extension
+{10}│{7}┌──── Insert file name and extension
+{10}▼{7}▼
+{9}asm: ne !.!
+{14}@ cls
+{14}└──┬──┘
+{14}Commands
+
+ tells the Commander to run Norton Editor when  you  press ^uF4^u
+ on  a  file  that ends in .asm (such as "somename.asm"), and
+ then to clear the screen.
+
+ A comment line should have ^u'^u character in the first column.
+
+ You can type ^u@^u character before  any  DOS  command to cancel
+ output of the prompt and the command line.
+
+ Here are all the ^u!^u arguments that you can use in commands:
+
+{3}^bArgument{5}What{29}Example^b
+{3}────────{5}───────────────────────────{6}────────────
+{3}!.!{10}File name with the extension{5}filename.ext
+{3}!{12}File name, without extension{5}filename
+{3}!:{11}The current drive letter{9}A:
+{3}!\{11}The current path{17}\PATH
+{3}!~.!{9}Short name of the file{11}FILENA~1.EXT
+{3}!!{11}Insert the `!' character{9}!
+{3}%.%{10}File name in the other panel{5}other.ext
+{3}%%{11}Insert the `%' character{9}%
+
+ ^u%^u  works like  ^u!^u, but for the other panel. In files from 4.05
+ write ^u%%^u where you need the ^u%^u character itself.
+
+{3}^bNotes:^b
+{5}•  You can use ":" to match any file without extension.
+
+{5}•  You can use DOS wildcard characters. So, for example,
+{8}"*:" will match any extension.
+
+{5}•  There  are  two  types of editor extension file: ^uMain^u
+{8}and ^uLocal^u. The main extension file is stored  in  the
+{8}same  directory as the  Commander (or  the  directory
+{8}given by  the  VC  environment  variable). The  local
+{8}extension file is an extension file  in  the  current
+{8}directory. This  allows  you  to  have  a  number  of
+{8}extension files in different directories.
+
+{5}•  Press ^uAlt-F4^u to use the built-in editor.
+
+{5}•  Option  ^uAlternative editor^u  in  ^uAdvanced options^u menu
+{8}^uOptions^u  allows  you  to  swap  function  keys ^uF4^u and
+{8}^uAlt-F4^u.
+=== {6}Auto menus
+^bAuto menus^b
+ When{3}this{3}option  is  checked,  the  User  menus  appear
+ automatically when  the  Commander  first  starts. The  User
+ menus will also reappear automatically after you  run a User
+ menu command.
+=== {6}Key bar
+^bKey bar^b{49}^uCtrl-B^u
+ This  option controls whether or not the function key bar at
+ the bottom of the screen is visible.
+
+{7}√ ^uK^uey bar{5}────►{5}1^rHelp  ^r 2^rMenu  ^r 3^rView  ^r ...
+
+{9}^uK^uey bar{5}────►
+
+{3}^bNote:^b  With both the key bar and the  panels  turned  off,
+{10}the Commander looks remarkably like DOS.
+=== {6}Full screen
+^bFull screen^b
+ This  option controls the size of the ^uLeft^u and ^uRight^u panels.
+ When  checked, the  panels  will have the height of the full
+ screen:
+
+{9}√ ^uF^uull screen{18}^uF^uull screen
+
+{8}╔════ C:\ ════╗{14}╔════ C:\ ════╗
+{8}║{13}║{14}║{13}║
+{8}║{13}║{14}║{13}║
+{8}║{13}║{14}╟─────────────╢
+{8}║{13}║{14}╚═════════════╝
+{8}║{13}║
+{8}╟─────────────╢
+{8}╚═════════════╝
+{8}C>_{26}C>_
+=== {6}Mini status
+^bMini status^b
+ This option  controls whether or not a mini  status  line is
+ visible at the bottom of each panel. The  mini  status  line
+ shows the full directory information for the file  under the
+ cursor:
+
+√ ^uM^uini status
+
+{11}║^rfilename ext^r│filename ext│filename ext║
+{11}╟────────────┴────────────┴────────────╢
+{11}║filename.ext{6}5728  5-15-91  6:44p║
+{11}╚══════════════════════════════════════╝
+
+  ^uM^uini status
+
+{11}║^rfilename ext^r│filename ext│filename ext║
+{11}║filename ext│filename ext│filename ext║
+{11}║filename ext│filename ext│filename ext║
+{11}╚════════════╧════════════╧════════════╝
+
+^bSelected Files^b
+ If  you  select  one or more  files, the  mini  status  line
+ changes to show how many files you've selected, and how many
+ bytes there are in the selected files:
+
+{11}╟──────────────────────────────────────╢
+{11}║{4}^b5,728 bytes in 1 selected file^b{4}║
+{11}╚══════════════════════════════════════╝
+=== {6}Memory allocation
+^bMemory allocation^b
+ This  option  selects the full-resident or small mode of the
+ Commander.
+
+ When  this  option  is  checked, the  Commander  deallocates
+ memory before execution of a program and  loads itself again
+ when the program exits.  It leaves in memory only ^usmall^u part
+ of the Commander.
+
+ Uncheck this option to set  the Commander  in  ^ufull-resident^u
+ mode. So, you can execute programs quicker without reloading
+ the Commander  each time.  The program will have less memory
+ available to them, though.
+
+{3}^bNote:^b  If you work in full-resident mode, use  ^uShift-Enter^u
+{10}to execute a program in small mode without changing
+{10}this  option.  Hold  down  ^uShift^u  when  you  select
+{10}command from the History or User menu.
+=== {6}Save setup
+^bSave setup^b{44}^uShift-F9^u
+ This option saves the current settings so the Commander will
+ come back with the same settings the next time you start it.
+ The current  settings is stored in the same directory as the
+ Commander (or the directory pointed to by the VC environment
+ variable).
+
+{3}^bNote:^b  If you have the ^uAuto save setup^u option  checked  in
+{10}the ^uGeneral...^u  dialog  box,  you  won't  need  to
+{10}use  this option to save the settings as they'll be
+{10}saved for you automatically.
+===  VC Environment variable
+^bVC Environment variable^b
+ Using  the  Commander  with  a  RAM  disk presents a special
+ problem: if  you  save the setup, change the main menu file,
+ or change the main  extension  file, these  changes  will be
+ made to the files on the  RAM disk.  As a result you'll lose
+ your changes as soon as you reboot or turn off your computer.
+
+ The  Commander  provides a solution to this problem. You can
+ put a line  into  your  ^uautoexec.bat^u  file  that  tells  the
+ Commander where to find these  files, as well as other files
+ it  needs  that  you haven't copied to the RAM disk. Put the
+ following line into your ^uautoexec.bat^u file:
+
+{15}set vc=c:\progs\vc
+{22}└────┬────┘
+{27}│
+{12}The path on your hard disk where
+{12}the Commander's files are stored.

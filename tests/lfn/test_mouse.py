@@ -18,4 +18,12 @@ def editor(case):
     assert case.read(NAME) == FILES[NAME].replace(b'second line', b'second Xline'), case.read(NAME)
 
 
-TESTS = [(test, FILES, []) for test in (panel, editor)]
+def help(case):
+    """A click selects a topic, the next one opens it, and one outside closes help."""
+    out = case.run(('type', '{F1}'), ('expect', 'Enter Open'), ('click', ('Keyboard reference', 3)), PAUSE,
+                   ('click', ('Keyboard reference', 3)), ('expect', 'Panels on/off'), ('click', ('a:\\mouse', 0)), PAUSE,
+                   ('screen', 'after help'), before=MOUSE)
+    assert 'Panels on/off' not in out and '2Menu' in out
+
+
+TESTS = [(test, FILES, []) for test in (panel, editor, help)]
