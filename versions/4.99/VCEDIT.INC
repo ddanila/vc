@@ -331,7 +331,13 @@ T00_11:		PUSH	ES
 		CALL	Intr21
 T00_12:		CALL	ResWin
 		CALL	Window
-		MOV	AL,DS:Clock
+		CMP	DS:EdArc,0		; The text is in memory: delete the
+		JE	T00_13			; extracted file before Save as
+		MOV	AX,0FFFFh		; changes SourceFile
+		XCHG	AX,DS:TempDirNumb
+		MOV	SI,OFFSET SourceFile
+		CALL	DelTempArcFile
+T00_13:		MOV	AL,DS:Clock
 		MOV	AH,DS:KeyBar
 		MOV	DS:EdKeyBar,AX
 		MOV	AL,0
@@ -610,31 +616,8 @@ T00_53:		PUSH	ES
 		MOV	CX,DS:EdCol
 		MOV	BX,56
 		CALL	T75_00
-		XOR	CX,CX
-		MOV	AX,DS:EdSpace
-		ADD	AX,DS:EdSeg
-		MOV	DS,AX
-		XOR	SI,SI
-		CALL	T60_00
-		PUSH	ES
-		POP	DS
-		SUB	BX,DS:EdLen.Lo
-		SBB	DX,DS:EdLen.Hi
-		CMP	DS:EdTxHex,CL
-		JNZ	T00_54
-		MOV	AX,DS:EdEndBf.Lo
-		MOV	CX,DS:EdEndBf.Hi
-		SUB	AX,DS:EdOffst.Lo
-		SBB	CX,DS:EdOffst.Hi
-		SUB	AX,DS:EdSizLn
-		SBB	CX,SI
-		ADD	BX,AX
-		ADC	DX,CX
-		CMP	DX,10h
-		JB	T00_54
-		MOV	BX,SI
-		MOV	DX,SI
-T00_54:		MOV	CX,BX
+		CALL	EdFree
+		MOV	CX,BX
 		MOV	BX,DX
 		MOV	DI,OFFSET TmpBuf
 		MOV	AL,3
@@ -705,7 +688,7 @@ T00_73:		CALL	InWind
 		MOV	DS:EdHex1,0
 		SUB	CX,BX
 		MOV	AL,CL
-		CBW
+		MOV	AH,0
 		CMP	DS:EdTxHex,0
 		JNZ	T00_74
 		ADD	AX,DS:EdCol0
@@ -801,7 +784,10 @@ T01_03:		CMP	DS:EdSizLn,LenEdit
 		JB	T01_04
 		CALL	T51_00
 		CALL	T50_00
-T01_04:		INC	DS:EdSizLn
+T01_04:		MOV	CX,1
+		CALL	EdRoom
+		JC	T01_02
+		INC	DS:EdSizLn
 		MOV	BX,DS:EdCursr
 		ADD	BX,OFFSET EditBuf
 		MOV	SI,OFFSET EditBuf[LenEdit-2]
@@ -874,7 +860,10 @@ T02_00:		CMP	DS:EdSizLn,LenEdit-1	; Enter
 		JB	T02_01
 		CALL	T51_00
 		CALL	T50_00
-T02_01:		ADD	DS:EdSizLn,2
+T02_01:		MOV	CX,2
+		CALL	EdRoom
+		JC	T01_02
+		ADD	DS:EdSizLn,2
 		MOV	BX,DS:EdCursr
 		ADD	BX,OFFSET EditBuf
 		MOV	SI,OFFSET EditBuf[LenEdit-3]
@@ -1219,7 +1208,8 @@ T20_03:		SUB	DS:EdSizLn,AX
 		MOV	DS:EdUpdat,1
 		MOV	DS:EdChng,1
 T20_04:		JMP	T00_20
-T20_05:		MOV	BX,DS:EdOffst.Lo
+T20_05:		CALL	T51_00			; Join with the next line
+		MOV	BX,DS:EdOffst.Lo
 		MOV	DX,DS:EdOffst.Hi
 		CALL	T61_00
 		CALL	T53_00
@@ -1229,11 +1219,25 @@ T20_05:		MOV	BX,DS:EdOffst.Lo
 		POP	DS
 		MOV	DS:EdUndo,2
 		MOV	WORD PTR DS:UndoBuf[0],0A0Dh
+		PUSH	DS:EdOffst.Hi
+		PUSH	DS:EdOffst.Lo
+		MOV	DS:EdEndBf.Lo,BX	; Only the line end goes: the line
+		MOV	DS:EdEndBf.Hi,DX	; may be longer than the buffer
+		SUB	BX,2
+		SBB	DX,0
+		MOV	DS:EdOffst.Lo,BX
+		MOV	DS:EdOffst.Hi,DX
+		MOV	DS:EdSizLn,0
+		MOV	DS:EdUpdat,1
+		CALL	T51_00
+		POP	DS:EdOffst.Lo
+		POP	DS:EdOffst.Hi
+		JMP	T20_11
 T20_06:		MOV	DS:EdEndBf.Lo,BX
 		MOV	DS:EdEndBf.Hi,DX
 		MOV	DS:EdUpdat,1
 		CALL	T51_00
-		CALL	T50_00
+T20_11:		CALL	T50_00
 		OR	AX,AX
 		JZ	T20_10
 		CALL	T73_00
@@ -1363,23 +1367,8 @@ T24_00:		CMP	DS:EdTxHex,0		; ^K
 		JNZ	T24_03
 		CMP	DS:EdWhole,0
 		JNZ	T24_02
-		CALL	T51_00
-		CALL	T50_00
-		MOV	BX,DS:EdOffst.Lo
-		MOV	DX,DS:EdOffst.Hi
-		CALL	T61_00
-		CALL	T53_00
-		MOV	BX,ES:EdLen.Lo
-		MOV	DX,ES:EdLen.Hi
-		JC	T24_01
-		CALL	T60_00
-		SUB	BX,2
-		SBB	DX,0
-T24_01:		PUSH	ES
-		POP	DS
-		MOV	DS:EdEndBf.Lo,BX
-		MOV	DS:EdEndBf.Hi,DX
-		MOV	DS:EdWhole,1
+		CALL	T51_00			; Of a longer line, only the part
+		CALL	T50_00			; that fits into UndoBuf goes
 T24_02:		MOV	SI,DS:EdSizLn
 		MOV	DI,DS:EdCursr
 		CMP	DI,SI
@@ -1395,6 +1384,10 @@ T25_00:		CMP	DS:EdTxHex,0		; ^Y
 		JNZ	T25_01
 		CALL	T51_00
 		CALL	T50_00
+		CMP	DS:EdWhole,0
+		JNZ	T25_01
+		MOV	DS:EdCursr,0		; As ^K
+		JMP	T24_02
 T25_01:		MOV	SI,OFFSET EditBuf
 		MOV	DI,OFFSET UndoBuf
 		MOV	CX,DS:EdSizLn
@@ -1423,6 +1416,8 @@ T26_00:		CMP	DS:EdTxHex,0		; ^U
 		JNZ	T26_03
 		MOV	CX,DS:EdUndo
 		JCXZ	T26_03
+		CALL	EdRoom
+		JC	T26_03
 		CMP	CX,2
 		JB	T26_01
 		MOV	BX,CX
@@ -1775,7 +1770,7 @@ T51_10:		SUB	BX,CX			; Compress
 		MOV	BX,0FF0h
 		CLD
 		JMP	T51_30
-T51_20:		SUB	CX,BX			; Expand
+T51_20:		SUB	CX,BX			; Expand, EdRoom has checked the space
 		PUSH	CX
 		MOV	BX,ES:EdLen.Lo
 		MOV	DX,ES:EdLen.Hi
@@ -1783,32 +1778,7 @@ T51_20:		SUB	CX,BX			; Expand
 		ADC	DX,0
 		CALL	T61_00
 		MOV	BP,DS
-		MOV	AX,ES:EdSpace
-		ADD	AX,ES:EdSeg
-		CMP	BP,AX
-		JB	T51_22
-		MOV	ES:EdScrn,1
-		CALL	Beep
-		MOV	BP,AX
-		DEC	BP
-		MOV	SI,0Fh
-		MOV	DS,BP
-		CALL	T60_00
-		PUSH	DX
-		PUSH	BX
-		SUB	BX,ES:EdOffst.Lo
-		SBB	DX,ES:EdOffst.Hi
-		JNE	T51_21
-		CMP	BX,ES:EdSizLn
-		JAE	T51_21
-		MOV	ES:EdSizLn,BX
-T51_21:		POP	BX
-		POP	DX
-		POP	AX
-		MOV	AX,BX
-		SUB	AX,ES:EdLen.Lo
-		PUSH	AX
-T51_22:		SUB	BP,0FFFh
+		SUB	BP,0FFFh
 		LEA	DI,[SI+0FFF0h]
 		SUB	BX,CX
 		SBB	DX,0
@@ -2460,7 +2430,7 @@ T73_10:
 		MOV	BX,DS:EdSizLn
 		SUB	BX,DS:EdCursr
 		MOV	AL,DS:EdSize.X
-		CBW
+		MOV	AH,0
 		ADD	AX,DS:EdCol0
 		SUB	AX,DS:EdCol
 		CMP	BX,AX
@@ -2694,6 +2664,57 @@ T81_02:		MOV	DX,OFFSET ReadEdit_T
 		MOV	BP,OFFSET ExtNew_B
 		CALL	Dialog
 T81_03:		RETN
+
+;---------------------------------------------------------------
+;	Free space for the text
+;	Return:	DX BX - bytes
+;---------------------------------------------------------------
+EdFree:		PUSH	AX
+		PUSH	CX
+		PUSH	SI
+		MOV	AX,ES:EdSpace
+		ADD	AX,ES:EdSeg
+		MOV	DS,AX
+		XOR	SI,SI
+		CALL	T60_00
+		PUSH	ES
+		POP	DS
+		SUB	BX,DS:EdLen.Lo
+		SBB	DX,DS:EdLen.Hi
+		CMP	DS:EdTxHex,0
+		JNZ	EdFree1
+		MOV	AX,DS:EdEndBf.Lo	; The line is not written back yet
+		MOV	CX,DS:EdEndBf.Hi
+		SUB	AX,DS:EdOffst.Lo
+		SBB	CX,DS:EdOffst.Hi
+		SUB	AX,DS:EdSizLn
+		SBB	CX,SI
+		ADD	BX,AX
+		ADC	DX,CX
+EdFree1:	POP	SI
+		POP	CX
+		POP	AX
+		RETN
+
+;---------------------------------------------------------------
+;	Is there room for more text ?
+;		   CX - bytes
+;	Return:	   CY - no; it beeps
+;---------------------------------------------------------------
+EdRoom:		PUSH	DX
+		PUSH	BX
+		CALL	EdFree
+		OR	DX,DX
+		JNE	EdRoom1
+		CMP	CX,BX
+		JB	EdRoom1
+		CALL	Beep
+		STC
+		JMP	EdRoom2
+EdRoom1:	CLC
+EdRoom2:	POP	BX
+		POP	DX
+		RETN
 
 ;---------------------------------------------------------------
 ;	Is there a line end ?
