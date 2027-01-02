@@ -2727,9 +2727,11 @@ SaveSet		PROC	FAR	USES	BX CX DX SI DI DS
 		MOV	AX,4300h
 		CALL	Intr21			; stat()
 		JNC	@@Open
-		CMP	AX,WORD PTR 2
+		CMP	AX,WORD PTR 2		; No such file
+		JE	@@NewFile
+		CMP	AX,WORD PTR 3		; DOSLFN says it so
 		JNE	@@Error
-		XOR	CX,CX
+  @@NewFile:	XOR	CX,CX
   @@Open:	OR	CL,fa_ARCHIVE
 		MOV	AH,3Ch
 		CALL	Intr21			; creat()

@@ -2913,9 +2913,11 @@ T80_00:		CALL	T51_00
 		MOV	AX,4300h
 		CALL	Intr21
 		JNC	T80_14
-		CMP	AX,WORD PTR 2
+		CMP	AX,WORD PTR 2		; No such file
+		JE	T80_15
+		CMP	AX,WORD PTR 3		; DOSLFN says it so
 		JNE	T80_03
-		XOR	CX,CX
+T80_15:		XOR	CX,CX
 		JMP	T80_01
 T80_14:		CALL	EdFits			; Keep the old file if the new one
 		JC	T80_05			; has no room
