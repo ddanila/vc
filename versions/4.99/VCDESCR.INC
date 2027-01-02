@@ -59,6 +59,7 @@ GetDescription	ENDP
 ;		   CX - attributes
 ;		   DI - end of description in buffer
 ;---------------------------------------------------------------
+		.CODE	Subs2
 ReadDescription	PROC	FAR	USES	BX DX SI
 		LOCAL	DescrFileName[512]:BYTE
 		MOV	SI,OFFSET DescrFiles
@@ -150,6 +151,7 @@ ReadDescription	PROC	FAR	USES	BX DX SI
 		MOV	AX,DX
   @@Exit:	RET
 ReadDescription	ENDP
+		.CODE	Subs
 
 ;---------------------------------------------------------------
 ;	Find file in description
@@ -306,6 +308,7 @@ DelDescription	ENDP
 ;		   DS - segment
 ;	Return:	   CY - error, AX - error code
 ;---------------------------------------------------------------
+		.CODE	Subs2
 SaveDescription	PROC	FAR	USES	BX CX DX SI DI
 		LOCAL	DescrFileName1[512]:BYTE
 		LOCAL	DescrFileName2[512]:BYTE
@@ -439,11 +442,13 @@ SaveDescription	PROC	FAR	USES	BX CX DX SI DI
 		JNE	@@Beep
   @@Exit:	RET
 SaveDescription	ENDP
+		.CODE	Subs
 
 ;---------------------------------------------------------------
 ;	Save both descriptions and deallocate memory
 ;	Return:	   CY - if error
 ;---------------------------------------------------------------
+		.CODE	Subs2
 SaveDescrs	PROC	FAR	USES	AX BX CX DX SI DI DS
 		MOV	AX,ES:GroupDescr1
 		SUB	AX,ES:GroupDescr2
@@ -482,3 +487,4 @@ SaveDescrs	PROC	FAR	USES	AX BX CX DX SI DI DS
   @@Exit:	CMC
 		RET
 SaveDescrs	ENDP
+		.CODE	Subs

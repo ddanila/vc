@@ -113,8 +113,8 @@ endef
 test-kvikdos-4.05: $(TEST_BINS_4_05)
 	$(call run_kvikdos,4.05,build/4.05/VC.COM,$(TEST_BINS_4_05),)
 
-test-kvikdos-4.99.10: $(TEST_BINS_4_99_10)
-	$(call run_kvikdos,4.99.10,build/4.99.10/VC.COM,$(TEST_BINS_4_99_10),build/4.99.10/VC.OVL)
+test-kvikdos-4.99.10: vc-4.99.10 $(TEST_BINS_4_99_10)
+	$(call run_kvikdos,4.99.10,$(OUT)/VC.COM,$(TEST_BINS_4_99_10),$(OUT)/VC.OVL)
 
 test-kvikdos: test-kvikdos-4.05 test-kvikdos-4.99.10
 
