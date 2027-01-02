@@ -12,18 +12,17 @@ Initialize the submodules in that worktree before building.
 What's added beyond master:
 
 - `third_party/tasm` — submodule pointing at [zajo/TASM](https://github.com/zajo/TASM),
-  providing TASM 4.1, TLINK 7.1, and Borland Make 4.0.
+  providing TASM 4.1, TLINK 7.1, and Borland Make 4.0. Only the 4.05 build
+  needs it.
 - `third_party/jwasm` — vendored [JWasm](https://github.com/Baron-von-Riedesel/JWasm)
-  binaries (Linux x86_64, macOS arm64) for an additive native build of the
-  4.99.10 `VC.COM` — no DOS/QEMU needed. TASM remains the canonical
-  toolchain; see `third_party/jwasm/README.md` for provenance and the
-  known encoding differences.
+  binaries (Linux x86_64, macOS arm64), which build 4.99.10 without DOS,
+  QEMU or TASM. See `third_party/jwasm/README.md` for provenance.
 - `versions/4.99/` — minimal compile fixes (DGROUP overflow,
   duplicated `DS:` prefix, encoding-safe rewrite of CP866 string data).
-- `build.sh` — wrapper that boots MS-DOS 4.0 in QEMU
+- `build.sh` — builds both versions. For 4.99.10 it runs `make vc-4.99.10`,
+  which uses JWasm. For 4.05 it boots MS-DOS 4.0 in QEMU
   (`floppy-minimal.img` from [ddanila/msdos release 0.3](https://github.com/ddanila/msdos/releases/tag/0.3))
-  with TASM and the per-version source tree on a FAT16 data disk, and runs
-  each version's `MAKE.BAT` to produce native artifacts.
+  with TASM and the source tree on a FAT16 data disk.
 - `.github/workflows/build.yml` — CI matrix that runs the same build for
   4.05 and 4.99.10 inside `ghcr.io/ddanila/msdos/ci` with KVM, uploading
   `*.COM`/`*.EXE`/`*.OVL` as workflow artifacts.
@@ -46,9 +45,10 @@ cd vc
 
 Output lands in `build/<version>/`. The script uses local tools when available and otherwise runs the CI image in Docker.
 
-`make vc-4.99.10` writes to the same directory as `./build.sh 4.99.10` and
-skips files that are already up to date. To build and check with JWasm beside
-the TASM artifacts, use `make vc-4.99.10 OUT=build/4.99.10/native`.
+`make vc-4.99.10` makes the same files as `./build.sh 4.99.10` and skips
+those that are already up to date. On a host without a bundled JWasm, give
+your own: `make vc-4.99.10 JWASM=/path/to/jwasm`. It must be as new as the
+one described in `third_party/jwasm/README.md`.
 
 Testing the built artifacts:
 
@@ -83,8 +83,8 @@ in `build/4.99.10/` with the bundled JWasm and check the 64 KiB segment limits.
 Run `make test-4.99.10` for the kvikdos suite and the QEMU test. The latter
 prefers a copy of `../msdos/out/floppy.img` from the
 [MS-DOS 6.22-compatible build](https://github.com/ddanila/msdos) after
-`make deploy`. Without that image it uses the same minimal DOS floppy as
-`build.sh`. Use `make test-qemu-4.99.10 QEMU_DOS_IMAGE=/path/to/floppy.img`
+`make deploy`. Without that image it uses the minimal DOS floppy of our
+release 0.3. Use `make test-qemu-4.99.10 QEMU_DOS_IMAGE=/path/to/floppy.img`
 to run QEMU alone with another copy of that image. Install QEMU, mtools,
 Python 3 and GNU coreutils on the host.
 

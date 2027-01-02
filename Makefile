@@ -6,8 +6,7 @@
 # selected per VC version. Both lines include the internal editor.
 #
 # QEMU e2e runs the same VC.COM under real DOS in qemu-system-i386 and
-# checks a small set of screen assertions via QMP — same toolchain as
-# build.sh.
+# checks a small set of screen assertions via QMP.
 #
 # Usage:
 #   make test-kvikdos-4.05         # full suite against build/4.05/VC.COM

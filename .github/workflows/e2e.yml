@@ -29,10 +29,16 @@ jobs:
         version: ['4.05', '4.99.10']
 
     steps:
-      - name: Check out repo with submodules
+      # Only 4.05 needs TASM. 4.99.10 is built with JWasm.
+      - name: Check out repo
         uses: actions/checkout@v6
-        with:
-          submodules: recursive
+
+      - name: Check out submodules
+        env:
+          SUBMODULES: third_party/kvikdos ${{ matrix.version == '4.05' && 'third_party/tasm' || '' }}
+        run: |
+          git config --global --add safe.directory "$PWD"
+          git submodule update --init --recursive --depth 1 $SUBMODULES
 
       - name: Grant KVM access
         run: chmod 666 /dev/kvm
@@ -51,13 +57,11 @@ jobs:
             build/${{ matrix.version }}/*.EXE
             build/${{ matrix.version }}/*.OVL
             build/${{ matrix.version }}/*.HLP
-            build/${{ matrix.version }}/jwasm/*.COM
           retention-days: 14
           if-no-files-found: warn
 
       # SHA256SUMS-<version> records what the e2e suite consumes: the built
-      # artifacts (prefixed with the toolchain, so jwasm builds can be added
-      # as extra lines later) plus a fingerprint of the test harness itself.
+      # artifacts plus a fingerprint of the test harness itself.
       # The '#' line is ignored by `sha256sum -c`.
       - name: Compute artifact checksums
         shell: bash
@@ -65,7 +69,6 @@ jobs:
           VERSION: ${{ matrix.version }}
           HARNESS_FILES_HASH: ${{ hashFiles('tests/**', 'tools/**', 'package/**', 'Makefile', '.github/workflows/e2e.yml') }}
         run: |
-          git config --global --add safe.directory "$PWD"
           kvikdos_sha=$(git rev-parse HEAD:third_party/kvikdos)
           fingerprint=$(printf '%s %s' "$HARNESS_FILES_HASH" "$kvikdos_sha" | sha256sum | awk '{print $1}')
           out="$PWD/SHA256SUMS-$VERSION"
@@ -73,9 +76,6 @@ jobs:
             echo "# harness: $fingerprint"
             cd "build/$VERSION"
             for f in *.COM *.EXE *.OVL *.HLP; do
-              if [ -f "$f" ]; then sha256sum "$f"; fi
-            done | sort -k2 | awk '{print $1 "  tasm/" $2}'
-            for f in jwasm/*.COM jwasm/*.OVL; do
               if [ -f "$f" ]; then sha256sum "$f"; fi
             done | sort -k2
           } > "$out"

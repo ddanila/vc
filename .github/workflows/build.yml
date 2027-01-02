@@ -28,10 +28,11 @@ jobs:
         version: ['4.05', '4.99.10']
 
     steps:
-      - name: Check out repo with submodules
+      # Only 4.05 needs a submodule: TASM. 4.99.10 is built with JWasm.
+      - name: Check out repo
         uses: actions/checkout@v6
         with:
-          submodules: recursive
+          submodules: ${{ matrix.version == '4.05' }}
 
       - name: Grant KVM access
         run: chmod 666 /dev/kvm
@@ -40,11 +41,6 @@ jobs:
         env:
           VC_BUILD_IN_CONTAINER: '1'
         run: ./build.sh ${{ matrix.version }}
-
-      # Separate directory: the TASM artifacts would otherwise look up to date.
-      - name: Build with JWasm and check segment sizes
-        if: matrix.version == '4.99.10'
-        run: make vc-4.99.10 OUT=build/4.99.10/native
 
       - name: Upload artifacts
         if: always()
@@ -55,7 +51,6 @@ jobs:
             build/${{ matrix.version }}/*.COM
             build/${{ matrix.version }}/*.OVL
             build/${{ matrix.version }}/*.HLP
-            build/${{ matrix.version }}/jwasm/*.COM
             build/${{ matrix.version }}/stage/build.log
             build/${{ matrix.version }}/stage/debugcon.log
             build/${{ matrix.version }}/stage/serial.log
@@ -78,8 +73,7 @@ jobs:
           out, src = sys.argv[1], sys.argv[2]
           files = sorted(glob.glob(os.path.join(src, "*.COM")) +
                          glob.glob(os.path.join(src, "*.OVL")) +
-                         glob.glob(os.path.join(src, "*.HLP")) +
-                         glob.glob(os.path.join(src, "jwasm", "*.COM")))
+                         glob.glob(os.path.join(src, "*.HLP")))
           with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
               for f in files:
                   arc = os.path.relpath(f, src)

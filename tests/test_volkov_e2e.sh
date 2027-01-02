@@ -1,7 +1,7 @@
 #!/bin/bash
 # QEMU smoke test: boot a built VC.COM under real DOS in qemu-system-i386
-# and verify the panel renders. Uses the same floppy image as build.sh
-# (build/.cache/floppy-minimal-0.3.img).
+# and verify the panel renders. Uses the floppy that build.sh boots for
+# 4.05 (tools/dos_floppy.py).
 #
 # Usage: test_volkov_e2e.sh <version>
 #   version: 4.05 | 4.99.10
@@ -22,16 +22,15 @@ for program in "${programs[@]}"; do
     fi
 done
 
-CACHE="$REPO_ROOT/build/.cache"
-BASE_IMG="$CACHE/floppy-minimal-0.3.img"
 if [[ "$VERSION" == "4.99.10" && -n "${QEMU_DOS_IMAGE:-}" ]]; then
     BASE_IMG="$QEMU_DOS_IMAGE"
     if [[ ! -f "$BASE_IMG" ]]; then
         echo "Missing QEMU_DOS_IMAGE: $BASE_IMG" >&2
         exit 1
     fi
+else
+    BASE_IMG="$(python3 "$REPO_ROOT/tools/dos_floppy.py" minimal)"
 fi
-DOS_IMAGE_URL="${DOS_IMAGE_URL:-https://github.com/ddanila/msdos/releases/download/0.3/floppy-minimal.img}"
 
 OUT_DIR="$REPO_ROOT/build/$VERSION/stage/e2e"
 mkdir -p "$OUT_DIR"
@@ -58,17 +57,6 @@ cleanup() {
 }
 
 trap cleanup EXIT
-
-if [[ ! -f "$BASE_IMG" ]]; then
-    echo "Downloading minimal DOS floppy from $DOS_IMAGE_URL ..."
-    mkdir -p "$CACHE"
-    python3 - "$DOS_IMAGE_URL" "$BASE_IMG" <<'PY'
-import shutil, sys, urllib.request
-url, dest = sys.argv[1], sys.argv[2]
-with urllib.request.urlopen(url) as r, open(dest, "wb") as out:
-    shutil.copyfileobj(r, out)
-PY
-fi
 
 echo "=== Volkov Commander DOS e2e ($VERSION) ==="
 echo "VC.COM: $VC_BINARY"

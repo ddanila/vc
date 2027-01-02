@@ -25,13 +25,13 @@ All run from the same top-level `Makefile`.
   and the captured 4.99 INI next to the program. `test_is_vc_499()`
   is the version split that test code branches on.
 * `tests/test_volkov_e2e.sh`, `tests/screen_expect.py` — the QEMU
-  smoke. Takes a `<version>` argument and reuses the floppy image
-  cached under `build/.cache/`. For 4.99.10 the packaged test prefers
+  smoke. Takes a `<version>` argument. For 4.99.10 the packaged test prefers
   `../msdos/out/floppy.img` when available. Set `QEMU_DOS_IMAGE` to override it.
-* `tests/lfn/` — the tests with long names. `machine.py` downloads a
-  released DOS floppy with a fixed checksum. Set `DOS_IMAGE` to use
-  another, such as `out/floppy-extras.img` from `make extras-floppy` in
+* `tests/lfn/` — the tests with long names. Set `DOS_IMAGE` to use another
+  floppy, such as `out/floppy-extras.img` from `make extras-floppy` in
   ddanila/msdos. They need QEMU and mtools.
+* `tools/dos_floppy.py` — downloads the released DOS floppies for the tests
+  and the 4.05 build to `build/.cache/`, and checks them by checksum.
 * `.github/workflows/e2e.yml` — CI matrix that builds, runs all
   layers, and uploads artifacts per version.
 

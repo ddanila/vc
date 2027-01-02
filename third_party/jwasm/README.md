@@ -1,9 +1,9 @@
 # JWasm (vendored binaries)
 
 Prebuilt [JWasm](https://github.com/Baron-von-Riedesel/JWasm) assembler
-binaries, used for the native (no DOS/QEMU) build of `versions/4.99/VC.ASM`
-— see the `jwasm` step in `build.sh`. TASM remains the canonical toolchain;
-the JWasm build is additive.
+binaries. They build 4.99.10 (`VC.COM` and `VC.OVL`) without DOS or QEMU, see
+`tools/4.99.mk`. This is the build that CI tests and publishes. 4.05 is still
+built with TASM.
 
 JWasm is licensed under the Sybase Open Watcom Public License v1.0 (see the
 headers in the upstream sources).
@@ -36,10 +36,11 @@ no `-Map`, hence the stub include and the manual link:
     make -f GccUnix.mak "extra_c_flags=-DNDEBUG -O2 -Icompat" || true  # link step fails
     cc build/GccUnixR/*.o -o jwasm-macos-arm64 && strip jwasm-macos-arm64
 
-## Byte-identical to TASM
+## Compared with TASM
 
 `jwasm -Zg -Zne -DOFFICIAL -bin -FoVC.COM VC.ASM` produces a VC.COM that is byte-for-byte
-identical to the TASM build.
+identical to the TASM build. `VC.OVL` is not: its image is 16 bytes smaller,
+which moves many addresses.
 
 Previously the two differed in 9 instructions (27 bytes): for `CMP AX,imm` /
 `ADD AX,imm` with a small immediate, TASM emits the accumulator form
