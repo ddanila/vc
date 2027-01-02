@@ -58,4 +58,19 @@ def history(case):
              ('type', '{CTRL-E}'), ('expect', ' another long name.txt'), ('type', '{ESC}'), PAUSE)
 
 
+def arguments(case):
+    """The ! and % arguments, as the help describes them."""
+    (case.vc / 'VC.MNU').write_bytes(b'a: Names\r\n'
+                                     b' echo [!.!] [!~.!] [!!] [%.%] [%:] [%%] > C:\\OUT.TXT\r\n'
+                                     b' copy !@ C:\\LONG.TXT\r\n')
+    (case.vc / 'VC.EXT').write_bytes(b'txt: echo [!~.!] [%.%] [%%] > C:\\EXT.TXT\r\n')
+    case.run(('type', '{CTRL-F1}'), PAUSE, ('type', '{TAB}{END}{TAB}{DOWN}{F2}'), ('expect', 'A  Names'), ('type', 'a'), ('wait', '2500'),
+             ('type', '{ENTER}'), ('wait', '1500'))
+    c = case.work.parent
+    assert (c / 'OUT.TXT').read_bytes().strip() == b'[A long name.txt] [alongn~1.txt] [!] [other.zzz] [C:] [%]'
+    assert (c / 'LONG.TXT').read_bytes() == b'A long name.txt\r\n'
+    assert (c / 'EXT.TXT').read_bytes().strip() == b'[alongn~1.txt] [other.zzz] [%]'
+
+
 TESTS = [(test, FILES, []) for test in (main_menu, local_menu, extension_file, extension_file_with_comments, longer_extension_file, history)]
+TESTS.append((arguments, {'A long name.txt': b'x', 'OTHER.ZZZ': b'x'}, []))
