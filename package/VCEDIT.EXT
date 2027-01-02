@@ -1,0 +1,5 @@
+' Programs for F4, by file extension. The built-in editor opens the rest.
+' Take away the ' and put your program in:
+'
+'bmp, pcx:	c:\tools\paint.exe !~.!
+'*:	edit !~.!

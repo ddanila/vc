@@ -21,6 +21,7 @@ import urllib.request
 
 ROOT = Path(__file__).resolve().parents[2]
 BUILD = Path(os.environ.get('VC_BUILD') or ROOT / 'build/4.99.10')
+PACKAGE = ROOT / 'build/vc49910.zip'
 IMAGE_URL = 'https://github.com/ddanila/msdos/releases/download/0.3/floppy-extras.img'
 IMAGE_SHA256 = '2f1b5d714d47e219f884c053267012cb8ba3387bae1e7cc514d084fd95b582a2'
 IMAGE = Path(os.environ.get('DOS_IMAGE') or ROOT / 'build/.cache/floppy-extras.img')
@@ -43,7 +44,7 @@ def prepare():
     """Get the floppy, and stop if something is not here: a test that does not
     run must not look like one that passed."""
     missing = [tool for tool in ('qemu-system-i386', 'mcopy', 'mformat', 'mmd', 'mdir') if not shutil.which(tool)]
-    missing += [str(path) for path in (BUILD / 'VC.COM', BUILD / 'VC.OVL') if not path.exists()]
+    missing += [str(path) for path in (BUILD / 'VC.COM', BUILD / 'VC.OVL', PACKAGE) if not path.exists()]
     if os.environ.get('DOS_IMAGE'):
         missing += [] if IMAGE.exists() else [str(IMAGE)]
     elif not IMAGE.exists() or checksum(IMAGE) != IMAGE_SHA256:
