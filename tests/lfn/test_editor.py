@@ -2,6 +2,8 @@
 import re
 import zipfile
 
+import machine
+
 NAME = 'A long name.txt'
 TEXT = b'first line\r\nsecond line\r\nthird line\r\n'
 PAUSE = ('wait', '500')
@@ -180,12 +182,12 @@ def no_room(case):
         size, len(data), data[:150], data[-20:])
 
 
-def archive(case):
-    """An archive with README.TXT. A copy of the file plays the unpacker."""
+def archive(case, name='README.TXT', text=TEXT):
+    """An archive with one file. A copy of the file plays the unpacker."""
     with zipfile.ZipFile(case.work / 'a.zip', 'w') as file:
-        file.writestr('README.TXT', TEXT)
-    (case.vc / 'INSIDE').write_bytes(TEXT)
-    (case.vc / 'VCARCH.EXT').write_bytes(b'ZIP: -\r\n  -\r\n  a:\\command.com /c copy c:\\vc\\inside readme.txt\r\n')
+        file.writestr(name, text)
+    (case.vc / 'INSIDE').write_bytes(text)
+    (case.vc / 'VCARCH.EXT').write_bytes(b'ZIP: -\r\n  -\r\n  a:\\command.com /c copy c:\\vc\\inside %s\r\n' % name.encode())
 
 
 ENTER_ARCHIVE = [('type', '{END}'), PAUSE, ('type', '{ENTER}'), ('expect', 'readme.txt'), ('type', '{DOWN}')]
@@ -211,6 +213,26 @@ def info_after_archive(case):
              PAUSE, ('type', '{CTRL-L}'), ('expect', 'about this'), ('type', '{TAB}{F4}'), PAUSE, ('expect', 'Edit: dirinfo'),
              ('type', 'x{F2}'), PAUSE, ('type', '{ESC}'), ('wait', '1000'), ('type', '{TAB}'))
     assert case.read('DIRINFO') == b'xabout this directory\r\n'
+
+
+@test()
+def info_in_archive(case):
+    """F4 in the Info panel, for DIRINFO in an archive: F2 asks for a name, as the extracted file does not last."""
+    archive(case, 'DIRINFO', b'about this archive\r\n')
+    case.run(('type', '{END}'), PAUSE, ('type', '{ENTER}'), ('expect', 'dirinfo'), ('type', '{CTRL-L}'), ('expect', 'about this archive'),
+             ('type', '{TAB}{F4}'), PAUSE, ('expect', 'Edit: '), ('type', 'x{F2}'), ('expect', 'Save this file as'),
+             ('type', 'c:\\work\\new.txt{ENTER}'), ('wait', '1000'), ('type', '{ESC}'), ('wait', '1000'),
+             ('expect', 'about this archive'), ('type', '{TAB}'))
+    assert case.read('new.txt') == b'xabout this archive\r\n'
+
+
+@test()
+def cancel_from_archive(case):
+    """A file that is too large, and Cancel: the extracted file does not stay."""
+    archive(case, text=b'0123456789abcde\n' * 50000)
+    case.run(*ENTER_ARCHIVE, ('type', '{F4}'), ('expect', 'is too large for Edit.'), ('type', '{RIGHT}{ENTER}'), ('wait', '1000'),
+             ('expect', '10Quit'))
+    assert not list(case.vc.glob('VC.0*')), 'a temporary directory is left'
 
 
 BIG = b''.join(b'This is line %06d of a big file\r\n' % i for i in range(6000))
@@ -255,6 +277,35 @@ def disk_full(case):
          '{ENTER}', PAUSE, '{SHIFT-F2}c:\\work\\rescued copy.txt{ENTER}', ('wait', '1500'), '{ESC}')
     assert case.read('rescued copy.txt') == b'x' + case.read(NAME)
     assert case.floppy_files() == []
+
+
+@test({NAME: b'0123456789abcdef' * 24000})
+def disk_full_old_file(case):
+    """The same, but over a file that is there: it must stay as it was."""
+    case.make_floppy()
+    (case.base / 'old').write_bytes(b'old text' * 1000)
+    machine.mtools('mcopy', '-i', case.floppy, case.base / 'old', '::OLD.TXT')
+    edit(case, 'x{SHIFT-F2}', ('expect', 'Save this file as'), 'b:\\old.txt{ENTER}', ('expect', 'The following file exists'), '{ENTER}',
+         ('expect', 'There was an error writing the file'), '{ENTER}', PAUSE, '{ESC}', ('expect', "You've made changes"), '{RIGHT}{ENTER}')
+    assert machine.mtools('mtype', '-i', case.floppy, '::OLD.TXT') == b'old text' * 1000
+
+
+@test({NAME: TEXT, 'OTHER.ZZZ': b'other'})
+def save_as_old_file(case):
+    """VC asks before it writes over another file, and after Cancel F2 does not write there either."""
+    save = ('expect', 'Save this file as'), 'other.zzz{ENTER}', ('expect', 'The following file exists')
+    edit(case, 'x{SHIFT-F2}', *save, '{RIGHT}{ENTER}', PAUSE, '{F2}', ('expect', 'Save this file as'), '{ESC}', PAUSE,
+         '{ESC}', ('expect', "You've made changes"), '{RIGHT}{ENTER}')
+    assert case.read('OTHER.ZZZ') == b'other' and case.read(NAME) == TEXT
+    edit(case, 'x{SHIFT-F2}', *save, '{ENTER}', PAUSE, '{ESC}')
+    assert case.read('OTHER.ZZZ') == b'x' + TEXT and case.read(NAME) == TEXT
+
+
+@test()
+def paste_and_leave(case):
+    """Text that ^U brings back is a change."""
+    edit(case, '{CTRL-T}{F2}', PAUSE, '{END}{CTRL-U}{ESC}', ('expect', "You've made changes"), '{ENTER}')
+    assert case.read(NAME) == b' linefirst\r\nsecond line\r\nthird line\r\n', case.read(NAME)
 
 
 def session(case, switches, mode):
