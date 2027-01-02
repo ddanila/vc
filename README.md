@@ -21,7 +21,7 @@ What's added beyond master:
 - `versions/4.99/` — minimal compile fixes (DGROUP overflow,
   duplicated `DS:` prefix, encoding-safe rewrite of CP866 string data).
 - `build.sh` — wrapper that boots MS-DOS 4.0 in QEMU
-  (`floppy-minimal.img` from [ddanila/msdos release 0.1](https://github.com/ddanila/msdos/releases/tag/0.1))
+  (`floppy-minimal.img` from [ddanila/msdos release 0.3](https://github.com/ddanila/msdos/releases/tag/0.3))
   with TASM and the per-version source tree on a FAT16 data disk, and runs
   each version's `MAKE.BAT` to produce native artifacts.
 - `.github/workflows/build.yml` — CI matrix that runs the same build for
@@ -77,3 +77,18 @@ in `build/4.99.10/` with the bundled JWasm and check the 64 KiB segment limits.
   settings, menus, documentation and license.
 - `make test-lfn-4.99.10` tests the program and the package with long file
   names, on ddanila/msdos with its `LFN.EXE`. See `TESTING.md`.
+
+### Testing with ddanila/msdos
+
+Run `make test-4.99.10` for the kvikdos suite and the QEMU test. The latter
+prefers a copy of `../msdos/out/floppy.img` from the
+[MS-DOS 6.22-compatible build](https://github.com/ddanila/msdos) after
+`make deploy`. Without that image it uses the same minimal DOS floppy as
+`build.sh`. Use `make test-qemu-4.99.10 QEMU_DOS_IMAGE=/path/to/floppy.img`
+to run QEMU alone with another copy of that image. Install QEMU, mtools,
+Python 3 and GNU coreutils on the host.
+
+QEMU boots the packaged release without a C: drive, checks the version and
+F1 help, creates an 8.3 file with Shift-F4, finds it with Alt-F7 and checks
+the saved bytes. This test uses short names; `test-lfn-4.99.10` covers
+long ones.

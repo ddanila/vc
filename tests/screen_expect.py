@@ -80,7 +80,7 @@ class QMPConnection:
         self._send(
             {
                 "execute": "send-key",
-                "arguments": {"keys": [{"type": "qcode", "data": qcode}]},
+                "arguments": {"keys": [{"type": "qcode", "data": key} for key in qcode.split("-")]},
             }
         )
         self._recv_response()

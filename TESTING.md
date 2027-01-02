@@ -26,7 +26,8 @@ All run from the same top-level `Makefile`.
   is the version split that test code branches on.
 * `tests/test_volkov_e2e.sh`, `tests/screen_expect.py` — the QEMU
   smoke. Takes a `<version>` argument and reuses the floppy image
-  cached under `build/.cache/`.
+  cached under `build/.cache/`. For 4.99.10 the packaged test prefers
+  `../msdos/out/floppy.img` when available. Set `QEMU_DOS_IMAGE` to override it.
 * `tests/lfn/` — the tests with long names. `machine.py` downloads a
   released DOS floppy with a fixed checksum. Set `DOS_IMAGE` to use
   another, such as `out/floppy-extras.img` from `make extras-floppy` in

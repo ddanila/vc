@@ -18,7 +18,7 @@ OUT_FILE="${2:-$REPO_ROOT/tests/fixtures/VC.$VERSION.INI}"
 VC_BINARY="$REPO_ROOT/build/$VERSION/VC.COM"
 VC_OVL="$REPO_ROOT/build/$VERSION/VC.OVL"
 CACHE="$REPO_ROOT/build/.cache"
-BASE_IMG="$CACHE/floppy-minimal.img"
+BASE_IMG="$CACHE/floppy-minimal-0.3.img"
 
 [[ -f "$VC_BINARY" ]] || { echo "ERROR: $VC_BINARY missing — run ./build.sh $VERSION first" >&2; exit 1; }
 [[ -f "$BASE_IMG" ]] || { echo "ERROR: $BASE_IMG missing — run ./build.sh $VERSION first" >&2; exit 1; }
