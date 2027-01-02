@@ -638,6 +638,8 @@ EdUndo		DW	?			; Length of line in undo buffer
 EdKeyBar	DW	?			; Key bar and Clock status
 EdShape		DW	?			; Original cursor shape
 EdTrans		DW	?			; Translation procedure for search
+EdFound		DD	?			; Where the last search ended
+EdFndCur	DD	?			; Offset of the cursor then
 EdUpdat		DB	?			; Update line buffer
 EdWhole		DB	?			; The whole line allocates buffer
 EdUpDwn		DB	?			; Up & Down flag
@@ -652,6 +654,7 @@ EdTxHex		DB	?			; Text / Hex mode
 EdChng		DB	?			; File was changed
 EdArc		DB	?			; File is from an archive
 EdHelp		DB	?			; Hints: 1 - menu, 2 - extension file
+EdQuit		DB	?			; Leave the editor after Save as
 EditBuf		DB	LenEdit+2 DUP(?)	; Edit line buffer, ^U adds a line end
 UndoBuf		DB	LenEdit+2 DUP(?)	; Undo buffer, a line and its end
 MainExt		EQU	BYTE PTR $		; Buffer for the control files

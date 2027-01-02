@@ -245,12 +245,7 @@ T00_15:		CMP	DS:EdArc,0
 		CALL	AddPathSep
 		MOV	SI,OFFSET SourceFile
 		CALL	CutPath
-		PUSH	DI
 		CALL	strcpy
-		POP	SI
-		MOV	DI,OFFSET SourceFile	; Save as proposes its name
-		MOV	CX,LenStrFull+2
-		CALL	SaveHistory
 		POP	DX
 T00_03:		CALL	ChgDisk
 		JC	T00_05
@@ -273,7 +268,7 @@ T00_04:		CALL	Dialog
 T00_05:		CALL	ResWin
 		CALL	Window
 		CALL	EdDelTemp
-		JMP	Func04
+		JMP	F34_60			; The title in the Info panel goes
 T00_06:		MOV	BX,AX			; Size of the file
 		XOR	CX,CX
 		XOR	DX,DX
@@ -349,7 +344,18 @@ T00_11:		PUSH	ES
 T00_12:		CALL	ResWin
 		CALL	Window
 		CALL	EdDelTemp		; The text is in memory
-		MOV	AL,DS:Clock
+		CMP	DS:EdArc,0
+		JE	T00_13
+		MOV	SI,OFFSET SourceFile	; Save as proposes the bare name
+		CALL	CutPath
+		MOV	DI,OFFSET TmpBuf
+		PUSH	DI
+		CALL	strcpy
+		POP	SI
+		MOV	DI,OFFSET SourceFile
+		MOV	CX,LenStrFull+2
+		CALL	SaveHistory
+T00_13:		MOV	AL,DS:Clock
 		MOV	AH,DS:KeyBar
 		MOV	DS:EdKeyBar,AX
 		MOV	AL,0
@@ -409,6 +415,7 @@ T00_16:
 		MOV	DS:EdOffst.Hi,AX
 		MOV	DS:EdCursr,AX
 		MOV	DS:EdUndo,AX
+		MOV	DS:EdFndCur.Hi,0FFFFh
 		MOV	DS:Clock,AL
 		MOV	DS:KeyBar,1
 		MOV	DS:EdScrn,1
@@ -1556,6 +1563,12 @@ T32_00:		CMP	DS:SrchStr,0		; Shift F7 - continue search
 		MOV	DX,DS:EdOffst.Hi
 		ADD	BX,DS:EdCursr
 		ADC	DX,0
+		CMP	BX,DS:EdFndCur.Lo	; The cursor may not have reached the
+		JNE	T32_01			; text that was found in a long line
+		CMP	DX,DS:EdFndCur.Hi
+		JNE	T32_01
+		MOV	BX,DS:EdFound.Lo
+		MOV	DX,DS:EdFound.Hi
 T32_01:		CALL	TstBrk
 		JC	T32_07
 		MOV	AX,ES:EdLen.Lo
@@ -1611,12 +1624,20 @@ T32_08:		ADD	BX,SI
 		AND	BX,0Fh
 		MOV	DS:EdCursr,BX
 		JMP	T32_07
-T32_06:		MOV	AX,BX
+T32_06:		MOV	DS:EdFound.Lo,BX
+		MOV	DS:EdFound.Hi,DX
+		MOV	AX,BX
 		MOV	CX,DX
 		MOV	BX,DS:EdOffst.Lo
 		MOV	DX,DS:EdOffst.Hi
 		MOV	DI,DS:EdLine
 		CALL	T56_00
+		MOV	BX,DS:EdOffst.Lo
+		MOV	DX,DS:EdOffst.Hi
+		ADD	BX,DS:EdCursr
+		ADC	DX,0
+		MOV	DS:EdFndCur.Lo,BX
+		MOV	DS:EdFndCur.Hi,DX
 T32_07:		PUSH	ES
 		POP	DS
 		CALL	T50_00
@@ -1624,15 +1645,19 @@ T32_07:		PUSH	ES
 		CALL	Window
 		JMP	T00_20
 
-T33_00:		MOV	DX,OFFSET ReadEdit_T	; Shift F2 - save...
+T33_00:		MOV	DS:EdQuit,0		; Shift F2 - save...
+T33_01:		MOV	SI,OFFSET SourceFile
+		MOV	DI,OFFSET LineBuf2
+		CALL	strcpy
+		MOV	DX,OFFSET ReadEdit_T
 		MOV	BP,OFFSET SavAs_B
 		CALL	Dialog
 		JNE	T34_02
 		CMP	DS:SourceFile,0
-		JE	T34_02
+		JE	T33_02
 		MOV	DX,OFFSET SourceFile	; Ask before writing over a file
 		CALL	ChgDisk
-		JC	T33_01
+		JC	T33_02
 		MOV	AX,4300h
 		CALL	Intr21
 		JC	T34_03
@@ -1642,16 +1667,22 @@ T33_00:		MOV	DX,OFFSET ReadEdit_T	; Shift F2 - save...
 		MOV	BP,OFFSET SavEx_B
 		CALL	Dialog
 		JE	T34_03
-T33_01:		MOV	DS:EdArc,2		; F2 must ask for the name again
+T33_02:		MOV	SI,OFFSET LineBuf2	; The file keeps its name
+		MOV	DI,OFFSET SourceFile
+		MOV	CX,LenStrFull+2
+		CALL	SaveHistory
 		JMP	T34_02
 
 T34_00:		CMP	DS:EdArc,0		; F2 - save
 		JNZ	T33_00
+		MOV	DS:EdQuit,0
 T34_03:		CALL	T80_00
 		JC	T34_01
 		MOV	DS:EdChng,0
 		MOV	DS:EdArc,0
 		CALL	T81_00
+		CMP	DS:EdQuit,0
+		JNZ	T35_02
 T34_01:		CMP	DS:EdStat,0
 		JZ	T34_02
 		CALL	T74_00
@@ -1669,8 +1700,9 @@ T35_00:		CMP	DS:EdChng,0		; F10, Esc - quit
 		CMP	AL,1
 		JE	T35_02
 		JA	T34_02
-T35_01:		CMP	DS:EdArc,0		; Shift F10 - save & quit
-		JNZ	T33_00
+T35_01:		MOV	DS:EdQuit,1		; Shift F10 - save & quit
+		CMP	DS:EdArc,0
+		JNZ	T33_01
 		CALL	T80_00
 		JC	T34_02
 		CALL	T81_00
@@ -1764,6 +1796,7 @@ T51_02:		PUSH	DS
 		POP	DS
 		MOV	DS:EdUpdat,0
 		MOV	DS:EdChng,1
+		MOV	DS:EdFndCur.Hi,0FFFFh	; The offsets change
 		MOV	BX,DS:EdEndBf.Lo
 		MOV	DX,DS:EdEndBf.Hi
 		SUB	BX,DS:EdOffst.Lo
@@ -2934,6 +2967,11 @@ T80_07:		MOV	DS:EdWrite,1
 		POP	CX			; A device has none
 		MOV	CX,0FFFFh
 		PUSH	CX
+		TEST	DL,2			; Not over the editor on the screen
+		JZ	T80_08
+		MOV	AX,5
+		STC
+		JMP	T80_11
 T80_08:		MOV	SI,DS:EdLen.Lo
 		MOV	DI,DS:EdLen.Hi
 		MOV	DS,DS:EdSeg
