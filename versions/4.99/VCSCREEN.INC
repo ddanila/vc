@@ -43,6 +43,7 @@
 ; }
 ;
 		.CODE	Subs
+		.CODE	Subs2
 ScreenParms	PROC	FAR
 		MOV	BH,0			; Color mode
 		CMP	DS:ScrMod,7
@@ -121,6 +122,7 @@ ScreenParms	PROC	FAR
 		MOV	DS:TopView,AL
 		RET
 ScreenParms	ENDP
+		.CODE	Subs
 
 ;---------------------------------------------------------------
 ;	Print string

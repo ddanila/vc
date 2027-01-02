@@ -535,6 +535,7 @@ NormName	ENDP
 ;		ES:DI - buffer
 ;	Return:	   CY - error, AX - error code
 ;---------------------------------------------------------------
+		.CODE	Subs2
 NormPath	PROC	FAR	USES	BX CX DX SI DI
 		LEA	BX,[DI+2]
 		CALL	SkipSpace
@@ -662,6 +663,7 @@ NormPath	PROC	FAR	USES	BX CX DX SI DI
   @@Exit:	MOV	BYTE PTR ES:[DI],0
 		RET
 NormPath	ENDP
+		.CODE	Subs
 
 ;---------------------------------------------------------------
 ;	Cut spaces
@@ -735,6 +737,7 @@ UpPathLowFname	ENDP
 ;		ES:SI - address of string
 ;		   AX - limit
 ;---------------------------------------------------------------
+		.CODE	Subs2
 ShrtLin		PROC	FAR	USES	AX BX CX SI DI DS
 		PUSH	AX
 		MOV	DI,SI
@@ -791,6 +794,7 @@ ShrtLin		PROC	FAR	USES	AX BX CX SI DI DS
 		REP	MOVSB
   @@Exit:	RET
 ShrtLin		ENDP
+		.CODE	Subs
 
 ;---------------------------------------------------------------
 ;	Main file
@@ -1234,6 +1238,7 @@ Substed		EQU	4
 Network		EQU	5
 CDROM		EQU	6
 
+		.CODE	Subs2
 TstDrv		PROC	FAR	USES	BX CX DX
 		SUB	AL,'A'
 		MOV	CL,AL			; Check drive
@@ -1290,6 +1295,7 @@ TstDrv		PROC	FAR	USES	BX CX DX
   @@Exit:	CMP	AL,1
 		RET
 TstDrv		ENDP
+		.CODE	Subs
 
 ;---------------------------------------------------------------
 ;	Get File System attributes
@@ -1910,6 +1916,7 @@ GetLongNameEA	ENDP
 ;		DS:SI - source name
 ;		ES:DI - target name
 ;---------------------------------------------------------------
+		.CODE	Subs2
 LongNameOS2	PROC	FAR	USES	BX CX DX SI DI
 		LOCAL	NameOS2[300]:BYTE
 		MOV	BX,SI
@@ -2004,6 +2011,7 @@ LongNameOS2	PROC	FAR	USES	BX CX DX SI DI
   @@Exit:	MOV	BYTE PTR ES:[DI],0
 		RET
 LongNameOS2	ENDP
+		.CODE	Subs
 
 ;---------------------------------------------------------------
 ;	Real path

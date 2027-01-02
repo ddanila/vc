@@ -252,6 +252,7 @@ TestArchive	ENDP
 ;		   CX - number of arc or pointer
 ;		   AX - 0=found, 1=new archive
 ;---------------------------------------------------------------
+		.CODE	Subs2
 ParseArcName	PROC	FAR	USES	BX DI BP DS
 		PUSH	ES
 		POP	DS
@@ -343,6 +344,7 @@ ParseArcName	PROC	FAR	USES	BX DI BP DS
   @@Exit:	POP	CX
 		RET
 ParseArcName	ENDP
+		.CODE	Subs
 
 ;---------------------------------------------------------------
 ;	Extract file for view/edit
