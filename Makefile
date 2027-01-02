@@ -3,8 +3,7 @@
 # The kvikdos suite is a set of C test binaries that link against the
 # kvikdos 8086 emulator (third_party/kvikdos), boot a VC.COM via the test
 # harness, push keystrokes, and read back the text screen. Tests are
-# selected per VC version: 4.99.10 starts without the editor, so the
-# editor-specific tests are excluded from its group.
+# selected per VC version. Both lines include the internal editor.
 #
 # QEMU e2e runs the same VC.COM under real DOS in qemu-system-i386 and
 # checks a small set of screen assertions via QMP — same toolchain as
@@ -12,7 +11,7 @@
 #
 # Usage:
 #   make test-kvikdos-4.05         # full suite against build/4.05/VC.COM
-#   make test-kvikdos-4.99.10      # editor tests excluded
+#   make test-kvikdos-4.99.10
 #   make test-qemu-4.05            # smoke-test under real DOS
 #   make test-qemu-4.99.10
 #   make test-4.05 / test-4.99.10  # both suites, per version
@@ -37,7 +36,7 @@ TEST_GROUPS_BASE = \
     test_render_panel test_cmdline_edit \
     test_nav_edges test_recovery
 
-# Editor (F4) is not present in 4.99.10; these only run against 4.05.
+# Internal editor (F4).
 TEST_GROUPS_EDITOR = test_editor test_deep_editors test_gaps_editors
 
 # Selection/filter key routing and dialogs differ in the overlay-based 4.99
@@ -56,7 +55,7 @@ TEST_GROUPS_CONTRACT_4_05 = test_screen_contract test_viewer_contract \
 TEST_GROUPS_4_05    = $(TEST_GROUPS_BASE) $(TEST_GROUPS_EDITOR) \
                       $(TEST_GROUPS_BEHAVIOR_4_05) \
                       $(TEST_GROUPS_CONTRACT_4_05)
-TEST_GROUPS_4_99_10 = $(TEST_GROUPS_BASE)
+TEST_GROUPS_4_99_10 = $(TEST_GROUPS_BASE) $(TEST_GROUPS_EDITOR)
 
 TEST_BINS_4_05    = $(addprefix tests/, $(TEST_GROUPS_4_05))
 TEST_BINS_4_99_10 = $(addprefix tests/, $(TEST_GROUPS_4_99_10))
