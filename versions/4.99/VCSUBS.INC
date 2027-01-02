@@ -1785,6 +1785,12 @@ PutName		PROC	NEAR	USES	AX BX CX DX SI
 		CMP	DS:LongNames,0
 		JZ	@@NameLen5
 		CALL	NameWidthAL
+		CMP	DS:OnlyShort,0		; 8.3 names go in columns
+		JE	@@NameLen3
+		CMP	DS:ArcPnt,0		; Archives can have long names
+		JNE	@@NameLen3
+		CMP	AL,12
+		JE	@@NameLen5
   @@NameLen3:	MOV	DX,SI
 		SUB	DX,CX
 		MOV	SI,CX

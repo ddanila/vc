@@ -793,6 +793,7 @@ ReadDir		ENDP
 
 ; Set short and long path
 DirTwoNames	PROC	NEAR	USES	CX SI DI ES
+		MOV	DS:OnlyShort,0
 		MOV	CL,ES:OS2box
 		PUSH	DS
 		POP	ES
@@ -809,8 +810,10 @@ DirTwoNames	PROC	NEAR	USES	CX SI DI ES
 		CALL	ShortName
 		JNC	@@LongName
 		CMP	AX,7100h
-		JE	@@Exit
 		STC
+		JNE	@@Exit
+		INC	DS:OnlyShort
+		CLC
 		JMP	@@Exit
   @@LongName:	MOV	AL,0
 		CALL	RealPath
