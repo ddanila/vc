@@ -230,13 +230,48 @@ static int brief_order_is(const struct screen_snapshot *screen,
          cell_char(screen, 21, 47) == 't';
 }
 
+static int screens_equal(const struct screen_snapshot *a,
+                         const struct screen_snapshot *b) {
+  return a->count == b->count &&
+         memcmp(a->cells, b->cells,
+                (size_t)a->count * sizeof(a->cells[0])) == 0;
+}
+
+/* VC may still be drawing the rest of the screen: wait until it is the same
+ * for 200 ms. */
+static void capture_settled(struct screen_snapshot *screen) {
+  struct screen_snapshot next;
+  int elapsed, same = 0;
+  capture(screen);
+  for (elapsed = 0; elapsed < 5000 && same < 10; elapsed += 20) {
+    usleep(20000);
+    capture(&next);
+    same = screens_equal(screen, &next) ? same + 1 : 0;
+    *screen = next;
+  }
+}
+
+static int wait_for_screen(const struct screen_snapshot *expected) {
+  struct screen_snapshot screen;
+  int elapsed;
+  for (elapsed = 0; elapsed < 5000; elapsed += 20) {
+    capture(&screen);
+    if (screens_equal(expected, &screen)) return 1;
+    usleep(20000);
+  }
+  return 0;
+}
+
 static int wait_for_brief_order(struct screen_snapshot *screen,
                                 const char *const names[17],
                                 int cursor_row) {
   int elapsed;
   for (elapsed = 0; elapsed < 5000; elapsed += 20) {
     capture(screen);
-    if (brief_order_is(screen, names, cursor_row)) return 1;
+    if (brief_order_is(screen, names, cursor_row)) {
+      capture_settled(screen);
+      return brief_order_is(screen, names, cursor_row);
+    }
     usleep(20000);
   }
   return 0;
@@ -254,17 +289,10 @@ static int sort_checkmark_is_exact(const struct screen_snapshot *screen,
          cell_char(screen, sort_row, 43) == 0xfb;
 }
 
-static int screens_equal(const struct screen_snapshot *a,
-                         const struct screen_snapshot *b) {
-  return a->count == b->count &&
-         memcmp(a->cells, b->cells,
-                (size_t)a->count * sizeof(a->cells[0])) == 0;
-}
-
 static void check_sort(const char *hotkey, const char *label,
                        const char *const names[17], int cursor_row,
                        int sort_row) {
-  struct screen_snapshot sorted, menu, restored;
+  struct screen_snapshot sorted, menu;
   char message[128];
 
   open_right_panel_menu();
@@ -275,16 +303,14 @@ static void check_sort(const char *hotkey, const char *label,
 
   open_right_panel_menu();
   usleep(200000);
-  capture(&menu);
+  capture_settled(&menu);
   snprintf(message, sizeof(message),
            "4.05 %s sort has the exact menu checkmark", label);
   check(sort_checkmark_is_exact(&menu, sort_row), message);
   kviktest_send_key(KEY_ESC);
-  usleep(300000);
-  capture(&restored);
   snprintf(message, sizeof(message),
            "4.05 %s menu cancellation restores every cell", label);
-  check(screens_equal(&sorted, &restored), message);
+  check(wait_for_screen(&sorted), message);
 }
 
 static const char *const name_order[17] = {
@@ -488,29 +514,27 @@ static void run_tests(void) {
   usleep(700000);
   check(navigate_to("zzz.bat", "ZZZ.BAT"),
         "sort oracle starts with ZZZ.BAT focused");
-  capture(&brief);             /* Host-specific discovery order is the oracle. */
+  capture_settled(&brief);     /* Host-specific discovery order is the oracle. */
 
   check_sort("n", "Name", name_order, 18, 8);
   check_sort("x", "Extension", extension_order, 5, 9);
   check_sort("m", "Time", time_order, 18, 10);
   check_sort("s", "Size", size_order, 7, 11);
   {
-    struct screen_snapshot unsorted, menu, restored;
+    struct screen_snapshot unsorted, menu;
     open_right_panel_menu();
     type_string("u");
     usleep(700000);
-    capture(&unsorted);
+    capture_settled(&unsorted);
     check(screens_equal(&brief, &unsorted),
           "4.05 Unsorted restores exact discovery order and cursor");
     open_right_panel_menu();
     usleep(200000);
-    capture(&menu);
+    capture_settled(&menu);
     check(sort_checkmark_is_exact(&menu, 12),
           "4.05 Unsorted sort has the exact menu checkmark");
     kviktest_send_key(KEY_ESC);
-    usleep(300000);
-    capture(&restored);
-    check(screens_equal(&unsorted, &restored),
+    check(wait_for_screen(&unsorted),
           "4.05 Unsorted menu cancellation restores every cell");
   }
 
