@@ -277,6 +277,7 @@ F34_17:		PUSH	BX
 		MOV	BP,OFFSET PtIn_P
 		CALL	CntLine
 		POP	BX
+		MOV	ES:ArcPathName,0	; It may be left from a viewed file
 		MOV	AL,Fls_M
 		JMP	T00_02
 F34_20:		MOV	BP,AX			; View in archive
