@@ -142,10 +142,14 @@ class Machine:
             self.command('input-send-event', events=[{'type': 'btn', 'data': {'down': down, 'button': 'left'}}])
             time.sleep(0.15)
 
+    def memory(self, address, size):
+        self.command('pmemsave', val=address, size=size, filename='memory.bin')
+        return (self.folder / 'memory.bin').read_bytes()
+
     def screen(self):
-        self.command('pmemsave', val=0xb8000, size=4000, filename='screen.bin')
-        data = (self.folder / 'screen.bin').read_bytes()
-        return ''.join('| %s\n' % data[row:row + 160:2].decode('cp437').rstrip() for row in range(0, 4000, 160))
+        size = (self.memory(0x484, 1)[0] + 1) * 160    # the BIOS keeps the last line there
+        data = self.memory(0xb8000, size)
+        return ''.join('| %s\n' % data[row:row + 160:2].decode('cp437').rstrip() for row in range(0, size, 160))
 
     def expect(self, text, seconds):
         end = time.monotonic() + seconds
