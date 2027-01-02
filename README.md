@@ -85,7 +85,7 @@ Run `make test-4.99.10` for the kvikdos suite and the QEMU test. The latter
 prefers a copy of `../msdos/out/floppy.img` from the
 [MS-DOS 6.22-compatible build](https://github.com/ddanila/msdos) after
 `make deploy`. Without that image it uses the same minimal DOS floppy as
-`build.sh`. Use `make test-qemu-4.99.10 DOS_IMAGE=/path/to/floppy.img`
+`build.sh`. Use `make test-qemu-4.99.10 QEMU_DOS_IMAGE=/path/to/floppy.img`
 to run QEMU alone with another copy of that image. Install QEMU, mtools,
 Python 3 and GNU coreutils on the host.
 

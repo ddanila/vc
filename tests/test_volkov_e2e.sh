@@ -5,6 +5,7 @@
 #
 # Usage: test_volkov_e2e.sh <version>
 #   version: 4.05 | 4.99.10
+# QEMU_DOS_IMAGE is another floppy for 4.99.10.
 set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
@@ -12,16 +13,23 @@ REPO_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 VERSION="${1:-${VC_E2E_VERSION:-4.05}}"
 VC_BINARY="$REPO_ROOT/build/$VERSION/VC.COM"
 
-if [[ ! -f "$VC_BINARY" ]]; then
-    echo "ERROR: $VC_BINARY not found — run ./build.sh $VERSION first" >&2
-    exit 1
-fi
+programs=(VC.COM)
+if [[ "$VERSION" == "4.99.10" ]]; then programs+=(VC.OVL VC.HLP); fi
+for program in "${programs[@]}"; do
+    if [[ ! -f "$REPO_ROOT/build/$VERSION/$program" ]]; then
+        echo "ERROR: build/$VERSION/$program not found — run ./build.sh $VERSION first" >&2
+        exit 1
+    fi
+done
 
 CACHE="$REPO_ROOT/build/.cache"
-BASE_IMG="${DOS_IMAGE:-$CACHE/floppy-minimal-0.3.img}"
-if [[ -n "${DOS_IMAGE:-}" && ! -f "$BASE_IMG" ]]; then
-    echo "Missing DOS_IMAGE: $BASE_IMG" >&2
-    exit 1
+BASE_IMG="$CACHE/floppy-minimal-0.3.img"
+if [[ "$VERSION" == "4.99.10" && -n "${QEMU_DOS_IMAGE:-}" ]]; then
+    BASE_IMG="$QEMU_DOS_IMAGE"
+    if [[ ! -f "$BASE_IMG" ]]; then
+        echo "Missing QEMU_DOS_IMAGE: $BASE_IMG" >&2
+        exit 1
+    fi
 fi
 DOS_IMAGE_URL="${DOS_IMAGE_URL:-https://github.com/ddanila/msdos/releases/download/0.3/floppy-minimal.img}"
 
@@ -69,7 +77,9 @@ cp "$BASE_IMG" "$BOOT_IMG"
 if [[ "$VERSION" == "4.99.10" ]]; then
     # Leave the DOS utilities in the root. VC.INI names a missing C: drive.
     PACKAGE_DIR=$(mktemp -d "$OUT_DIR/package.XXXXXX")
-    python3 -m zipfile -e "$REPO_ROOT/build/vc49910.zip" "$PACKAGE_DIR"
+    # Pack the programs of this build: build/vc49910.zip may be older.
+    python3 "$REPO_ROOT/tools/package.py" "$REPO_ROOT/build/$VERSION" "$OUT_DIR/package.zip"
+    python3 -m zipfile -e "$OUT_DIR/package.zip" "$PACKAGE_DIR"
     mmd -i "$BOOT_IMG" ::VC
     mcopy -o -i "$BOOT_IMG" "$PACKAGE_DIR"/* ::VC/
     printf '@ECHO OFF\r\nCD VC\r\nVC.COM\r\n' > "$AUTOEXEC"
