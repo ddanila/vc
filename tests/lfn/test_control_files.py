@@ -30,6 +30,16 @@ def extension_file(case):
     assert (case.vc / 'VC.EXT').read_bytes() == b'qqq: echo NEW !.!\r\n'
 
 
+def extension_file_with_comments(case):
+    """VC keeps no comments, empty lines and indents in memory: they need no room."""
+    text = b"' This line is a comment\r\n\r\nqqq: echo OLDOLDOLD !.!\r\n' Another one\r\nzzz:\r\n      echo zzz\r\n"
+    (case.vc / 'VC.EXT').write_bytes(text)
+    case.run(('type', EXTENSION), ('expect', 'or a local extension file?'), ('type', '{ENTER}'), ('expect', 'Extension File Help'),
+             ('type', '{DOWN}{DOWN}' + '{RIGHT}' * 10 + '{CTRL-T}NEW{F2}'), PAUSE, ('type', '{ESC}'), PAUSE, ('type', '{DOWN}{ENTER}'),
+             ('expect', 'NEW test.qqq'))
+    assert (case.vc / 'VC.EXT').read_bytes() == text.replace(b'OLDOLDOLD ', b'NEW ')
+
+
 def longer_extension_file(case):
     """More than the old one has room for: VC says so, and goes on with the old one."""
     (case.vc / 'VC.EXT').write_bytes(b'qqq: echo OLD !.!\r\n')
@@ -38,4 +48,14 @@ def longer_extension_file(case):
              PAUSE, ('type', '{ESC}'), PAUSE, ('type', '{DOWN}{ENTER}'), ('expect', 'OLD test.qqq'))
 
 
-TESTS = [(test, FILES, []) for test in (main_menu, local_menu, extension_file, longer_extension_file)]
+
+def history(case):
+    """The names of files edited before stay in the list."""
+    (case.work / 'Another long name.txt').write_bytes(b'x')
+    case.run(('type', '{SHIFT-F4}'), ('expect', 'Edit the file'), ('type', 'another long name.txt{ENTER}'), ('expect', 'Edit: another'),
+             ('type', '{ESC}'), PAUSE, ('type', MENU), ('expect', 'or a local user menu?'), ('type', '{RIGHT}{ENTER}'),
+             ('expect', 'User Menu Help'), ('type', '{ESC}'), PAUSE, ('type', '{SHIFT-F4}'), ('expect', 'Edit the file'),
+             ('type', '{CTRL-E}'), ('expect', ' another long name.txt'), ('type', '{ESC}'), PAUSE)
+
+
+TESTS = [(test, FILES, []) for test in (main_menu, local_menu, extension_file, extension_file_with_comments, longer_extension_file, history)]
