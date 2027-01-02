@@ -2,7 +2,7 @@
 # Build VC source trees under versions/ using TASM 4.1 / TLINK 7.1 from the
 # third_party/tasm submodule, executed under MS-DOS 4.0 in QEMU.
 #
-#   boot floppy : floppy-minimal.img from ddanila/msdos release 0.1
+#   boot floppy : floppy-minimal.img from ddanila/msdos release 0.3
 #                  + AUTOEXEC.BAT, EXIT.COM, MARK.COM
 #   data disk   : 32 MB FAT16 image as IDE drive C:, holds TASM, source and
 #                  receives the build artifacts
@@ -43,7 +43,7 @@ ROOT="$(cd "$(dirname "$0")" && pwd)"
 IMAGE="${VC_BUILD_IMAGE:-ghcr.io/ddanila/msdos/ci:latest}"
 TASM_BIN="$ROOT/third_party/tasm/BIN"
 CACHE="$ROOT/build/.cache"
-FLOPPY_URL="https://github.com/ddanila/msdos/releases/download/0.1/floppy-minimal.img"
+FLOPPY_URL="https://github.com/ddanila/msdos/releases/download/0.3/floppy-minimal.img"
 
 [[ -d "$TASM_BIN" ]] || { echo "third_party/tasm not initialised. Run: git submodule update --init" >&2; exit 1; }
 mkdir -p "$CACHE"
@@ -60,9 +60,9 @@ download() {
     mv "$out.tmp" "$out"
 }
 
-if [[ ! -f "$CACHE/floppy-minimal.img" ]]; then
+if [[ ! -f "$CACHE/floppy-minimal-0.3.img" ]]; then
     echo "==> caching $FLOPPY_URL"
-    download "$FLOPPY_URL" "$CACHE/floppy-minimal.img"
+    download "$FLOPPY_URL" "$CACHE/floppy-minimal-0.3.img"
 fi
 
 # Tools the build steps need on the host (or inside the container).
@@ -242,7 +242,7 @@ build_version() {
     rm -rf "$out"
     mkdir -p "$stage"
 
-    cp "$CACHE/floppy-minimal.img" "$stage/boot.img"
+    cp "$CACHE/floppy-minimal-0.3.img" "$stage/boot.img"
 
     # 32 MB raw HDD, single FAT16 partition starting at sector 63. Geometry
     # 64 cyls / 16 heads / 63 secs == 64512 sectors == 32 MB exact.

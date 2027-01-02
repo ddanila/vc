@@ -1,7 +1,7 @@
 #!/bin/bash
 # QEMU smoke test: boot a built VC.COM under real DOS in qemu-system-i386
 # and verify the panel renders. Uses the same floppy image as build.sh
-# (build/.cache/floppy-minimal.img).
+# (build/.cache/floppy-minimal-0.3.img).
 #
 # Usage: test_volkov_e2e.sh <version>
 #   version: 4.05 | 4.99.10
@@ -18,12 +18,12 @@ if [[ ! -f "$VC_BINARY" ]]; then
 fi
 
 CACHE="$REPO_ROOT/build/.cache"
-BASE_IMG="${DOS_IMAGE:-$CACHE/floppy-minimal.img}"
+BASE_IMG="${DOS_IMAGE:-$CACHE/floppy-minimal-0.3.img}"
 if [[ -n "${DOS_IMAGE:-}" && ! -f "$BASE_IMG" ]]; then
     echo "Missing DOS_IMAGE: $BASE_IMG" >&2
     exit 1
 fi
-DOS_IMAGE_URL="${DOS_IMAGE_URL:-https://github.com/ddanila/msdos/releases/download/0.1/floppy-minimal.img}"
+DOS_IMAGE_URL="${DOS_IMAGE_URL:-https://github.com/ddanila/msdos/releases/download/0.3/floppy-minimal.img}"
 
 OUT_DIR="$REPO_ROOT/build/$VERSION/stage/e2e"
 mkdir -p "$OUT_DIR"

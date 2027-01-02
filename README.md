@@ -21,7 +21,7 @@ What's added beyond master:
 - `versions/4.99/` — minimal compile fixes (DGROUP overflow,
   duplicated `DS:` prefix, encoding-safe rewrite of CP866 string data).
 - `build.sh` — wrapper that boots MS-DOS 4.0 in QEMU
-  (`floppy-minimal.img` from [ddanila/msdos release 0.1](https://github.com/ddanila/msdos/releases/tag/0.1))
+  (`floppy-minimal.img` from [ddanila/msdos release 0.3](https://github.com/ddanila/msdos/releases/tag/0.3))
   with TASM and the per-version source tree on a FAT16 data disk, and runs
   each version's `MAKE.BAT` to produce native artifacts.
 - `.github/workflows/build.yml` — CI matrix that runs the same build for
