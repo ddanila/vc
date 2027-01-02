@@ -18,7 +18,7 @@ All run from the same top-level `Makefile`.
 
 ## Layout
 
-* `third_party/kvikdos` — submodule (the `improvements` branch tip).
+* `third_party/kvikdos` — submodule (the `custom` branch).
 * `tests/test_common.h`, `tests/fixtures/`, `tests/test_*.c` — the
   kvikdos suite. `setup_fixtures()` lays out a temp dir per test;
   when `VC_OVL_PATH` is set it also drops `KVIKPROG.OVL`, `VC.OVL`,
@@ -49,8 +49,7 @@ make test                   # all of the above
 ## Per-version status
 
 * **VC 4.05** — kvikdos suite ✅, QEMU smoke ✅.
-* **VC 4.99.10** runs the base and editor groups with a patched copy of
-  kvikdos. Its test executables live under `build/tests/`.
+* **VC 4.99.10** — kvikdos base and editor groups ✅, QEMU smoke ✅.
 
 ## 4.99.10 quirks the harness branches on
 
