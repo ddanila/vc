@@ -973,7 +973,10 @@ F21_30:		CALL	TestArchive
 		JNC	F23_06
 		CALL	TstExe
 		JNC	F21_13
-		PUSH	SI			; Run file from panel
+		MOV	SI,DS:FileCur		; Run file from panel
+		CALL	Numb2Addr		; COMMAND.COM of DOS cannot run
+		ADD	SI,OFFSET NameF		; a long name
+		PUSH	SI
 		XOR	DX,DX
 		MOV	ES:DosBuf[0],DL
 		MOV	BP,0Dh
@@ -1469,8 +1472,12 @@ F27_06:		CMP	DS:Visible,0
 		CALL	NameOffset
 		CALL	KeybStat
 		TEST	AL,3
-		JZ	F27_07
-		MOV	SI,DI
+		JNZ	F27_13
+		OR	DL,DL			; A program at the start of the line
+		JNE	F27_07			; is a command, see F21_30
+		CALL	TstExe
+		JNC	F27_07
+F27_13:		MOV	SI,DI
 F27_07:		PUSH	SI
 		MOV	DI,OFFSET FileSymb2_S
 		CALL	ChkForSymb

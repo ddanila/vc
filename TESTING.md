@@ -1,14 +1,20 @@
 # Testing
 
-The `build` branch ships two test layers per VC version:
+The `build` branch ships two test layers per VC version, and a third one
+for 4.99.10:
 
 * **kvikdos** — drives `build/<version>/VC.COM` (+ `VC.OVL` on 4.99.10)
   through a soft 8086 + DOS-syscall emulator. Each test group is a
   small C binary that reads/writes the emulated screen and key buffer.
 * **QEMU smoke** — boots real DOS in QEMU with the same artifacts on
   a boot floppy and checks a few panel screens.
+* **Long names** (4.99.10) — boots
+  [ddanila/msdos](https://github.com/ddanila/msdos) with its `LFN.EXE`
+  in QEMU and works with long-named files on a FAT16 disk. mtools
+  checks the results from outside DOS. FAT32, Windows 9x and DOSLFN are
+  not tested.
 
-Both run from the same top-level `Makefile`.
+All run from the same top-level `Makefile`.
 
 ## Layout
 
@@ -21,7 +27,11 @@ Both run from the same top-level `Makefile`.
 * `tests/test_volkov_e2e.sh`, `tests/screen_expect.py` — the QEMU
   smoke. Takes a `<version>` argument and reuses the floppy image
   cached under `build/.cache/`.
-* `.github/workflows/e2e.yml` — CI matrix that builds, runs both
+* `tests/lfn/` — the tests with long names. `machine.py` downloads a
+  released DOS floppy with a fixed checksum. Set `DOS_IMAGE` to use
+  another, such as `out/floppy-extras.img` from `make extras-floppy` in
+  ddanila/msdos. They need QEMU and mtools.
+* `.github/workflows/e2e.yml` — CI matrix that builds, runs all
   layers, and uploads artifacts per version.
 
 ## Running
@@ -32,6 +42,7 @@ make test-kvikdos-4.05
 make test-kvikdos-4.99.10
 make test-qemu-4.05
 make test-qemu-4.99.10
+make test-lfn-4.99.10
 make test                   # all of the above
 ```
 

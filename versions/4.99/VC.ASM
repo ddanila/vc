@@ -433,7 +433,7 @@ DefInit		DB	White OR Black SHL 4	;  0 - Main windows; Monochrome
 		DB	MaxProg			; MaxTSRs
 DefWCB		DB	p_File			; WinTyp
 		DB	0			; BrfFul
-		DB	0			; LongNames
+		DB	1			; LongNames
 		DB	12			; NameWidth
 		DB	1			; Visible
 		DB	37h			; FiltAttr
