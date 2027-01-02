@@ -230,11 +230,12 @@ T00_02:		PUSH	ES
 		CALL	AddPathSep
 		MOV	SI,OFFSET SourceFile
 		CALL	CutPath
-		PUSH	SI
+		PUSH	DI
 		CALL	strcpy
 		POP	SI
 		MOV	DI,OFFSET SourceFile	; Save as proposes its name
-		CALL	strcpy
+		MOV	CX,LenStrFull+2
+		CALL	SaveHistory
 		POP	DX
 T00_03:		CALL	ChgDisk
 		JC	T00_05
@@ -2558,9 +2559,16 @@ T65_02:		POP	DI
 		RETN
 
 ;---------------------------------------------------------------
-;	Hints for menu and extension files
+;	Hints for menu and extension files, in the left 80 columns
 ;---------------------------------------------------------------
-T76_00:		MOV	BX,DS:EdBase
+T76_00:		MOV	CX,10
+		MOV	AL,DS:EdSize.Y
+T76_02:		PUSH	CX
+		CALL	T70_00
+		POP	CX
+		INC	AX
+		LOOP	T76_02
+		MOV	BX,DS:EdBase
 		ADD	BH,DS:EdSize.Y
 		PUSH	BX
 		MOV	AL,0DCh			; Lower half block
@@ -2595,7 +2603,8 @@ T76_01:		PUSH	CS
 		PUSH	ES
 		POP	DS
 		POP	BX
-		MOV	DX,0A50h
+		MOV	DL,DS:EdSize.X
+		MOV	DH,10
 		JMP	T76_30
 
 T76_10:		MOV	AH,HlBrd_C		; Line of characters AL
@@ -2646,17 +2655,14 @@ T81_00:		CMP	DS:EdHelp,2
 		JBE	T81_03
 		CMP	DS:EdLen.Hi,0
 		JNE	T81_02
-		MOV	AX,DS:EdLen.Lo
-		CMP	AX,CX
-		JAE	T81_02
-		SUB	CX,AX
-		XCHG	AX,CX
-		XOR	SI,SI
-		MOV	DS,DS:EdSeg
-		REP	MOVSB
-		PUSH	ES
-		POP	DS
-		MOV	CX,AX			; Fill up the old place
+		MOV	DL,0			; Is there room for it ?
+		CALL	T82_00
+		CMP	BX,CX
+		JA	T81_02
+		MOV	DL,1
+		CALL	T82_00
+		SUB	CX,BX			; Fill up the old place
+		ADD	DI,BX
 		MOV	AL,1Ah
 		REP	STOSB
 		RETN
@@ -2664,6 +2670,80 @@ T81_02:		MOV	DX,OFFSET ReadEdit_T
 		MOV	BP,OFFSET ExtNew_B
 		CALL	Dialog
 T81_03:		RETN
+
+;---------------------------------------------------------------
+;	Copy the text as ReadExt in VC.ASM does: without comments
+;	and empty lines, a tab for an indent, 1Ah at the end
+;		ES:DI - buffer
+;		   DL - 0 = only count
+;	Return:	   BX - length
+;---------------------------------------------------------------
+T82_00:		PUSH	CX
+		PUSH	DS
+		MOV	CX,ES:EdLen.Lo
+		MOV	DS,ES:EdSeg
+		XOR	SI,SI
+		XOR	BX,BX
+T82_01:		CALL	T82_10			; Begin of a line
+		CMP	AL,13
+		JE	T82_01
+		CMP	AL,10
+		JE	T82_01
+		CMP	AL,1Ah
+		JE	T82_07
+		CMP	AL,"'"
+		JNE	T82_04
+T82_03:		CALL	T82_10			; Comment
+		CMP	AL,13
+		JE	T82_01
+		CMP	AL,10
+		JE	T82_01
+		CMP	AL,1Ah
+		JNE	T82_03
+		JMP	T82_07
+T82_04:		CMP	AL,' '
+		JE	T82_05
+		CMP	AL,9
+		JNE	T82_06
+T82_05:		CALL	T82_10			; Indent
+		CMP	AL,' '
+		JE	T82_05
+		CMP	AL,9
+		JE	T82_05
+		CMP	AL,13
+		JE	T82_01
+		CMP	AL,10
+		JE	T82_01
+		CMP	AL,1Ah
+		JE	T82_07
+		MOV	AH,AL
+		MOV	AL,9
+		CALL	T82_20
+		MOV	AL,AH
+T82_06:		CALL	T82_20
+		CMP	AL,13
+		JE	T82_01
+		CMP	AL,10
+		JE	T82_01
+		CALL	T82_10
+		CMP	AL,1Ah
+		JNE	T82_06
+T82_07:		CALL	T82_20
+		POP	DS
+		POP	CX
+		RETN
+
+T82_10:		MOV	AL,1Ah			; Next character
+		JCXZ	T82_11
+		DEC	CX
+		LODSB
+T82_11:		RETN
+
+T82_20:		OR	DL,DL			; Put character
+		JZ	T82_21
+		MOV	ES:[BX+DI],AL
+T82_21:		INC	BX
+		RETN
 
 ;---------------------------------------------------------------
 ;	Free space for the text

@@ -199,10 +199,12 @@ ENTER_ARCHIVE = [('type', '{END}'), PAUSE, ('type', '{ENTER}'), ('expect', 'read
 
 @test()
 def save_from_archive(case):
-    """F2 asks for a name, and the temporary file does not stay."""
+    """F2 asks for a name, the temporary file does not stay, and the history of names is in order."""
     archive(case)
     case.run(*ENTER_ARCHIVE, ('type', '{F4}'), ('expect', 'Edit: readme.txt'), ('type', 'x{F2}'), ('expect', 'Save this file as'),
-             ('type', 'c:\\work\\new.txt{ENTER}'), ('expect', 'Edit: c:\\work\\new.txt'), PAUSE, ('type', '{ESC}'), ('expect', '10Quit'))
+             ('type', 'c:\\work\\new.txt{ENTER}'), ('expect', 'Edit: c:\\work\\new.txt'), PAUSE, ('type', '{ESC}'), ('expect', '10Quit'),
+             PAUSE, ('type', '{SHIFT-F4}'), ('expect', 'Edit the file'), ('type', '{CTRL-E}{CTRL-E}'), ('expect', ' ZIP:C:\\WORK\\a.zip\\readme.txt'),
+             ('type', '{ESC}'))
     assert case.read('new.txt') == b'x' + TEXT
     assert not list(case.vc.glob('VC.0*')), 'a temporary directory is left'
 
