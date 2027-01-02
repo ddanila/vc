@@ -80,6 +80,20 @@ def view_and_edit(case):
     assert case.read('A long name.txt') == b'xhello\r\n'
 
 
+def own_programs(case):
+    """The samples for F3 and F4 work when the ' is taken away, as the files say."""
+    unpack(case)
+    for name in 'VCVIEW.EXT', 'VCEDIT.EXT':
+        text = re.sub(br"^'(.*:\t)", br'\1', (case.vc / name).read_bytes(), flags=re.MULTILINE)
+        for program in b'dbview.exe', br'c:\tools\paint.exe', b'edit':
+            text = text.replace(b'\t' + program, b'\tc:\\vc\\show')
+        (case.vc / name).write_bytes(text)
+    (case.vc / 'SHOW.BAT').write_bytes(b'@echo %1>>c:\\show.out\r\n')
+    case.run(('type', '{END}{F3}'), ('wait', '1500'), ('type', '{F4}'), ('wait', '1500'))
+    got = (case.work.parent / 'SHOW.OUT').read_text().lower().split()
+    assert got == [r'c:\work\one.dbf'] * 2, got
+
+
 def zip_panel(case):
     """A ZIP file opens as a panel; others go to the programs of VC.EXT."""
     unpack(case)
@@ -93,3 +107,4 @@ def zip_panel(case):
 
 
 TESTS = [(test, FILES, []) for test in (start, settings, lost_drive, menus, archives, view_and_edit, zip_panel)]
+TESTS.append((own_programs, {'ONE.DBF': b''}, []))
