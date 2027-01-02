@@ -973,7 +973,10 @@ F21_30:		CALL	TestArchive
 		JNC	F23_06
 		CALL	TstExe
 		JNC	F21_13
-		PUSH	SI			; Run file from panel
+		MOV	SI,DS:FileCur		; Run file from panel
+		CALL	Numb2Addr		; COMMAND.COM of DOS cannot run
+		ADD	SI,OFFSET NameF		; a long name
+		PUSH	SI
 		XOR	DX,DX
 		MOV	ES:DosBuf[0],DL
 		MOV	BP,0Dh
