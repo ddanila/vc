@@ -4,4 +4,4 @@
 [submodule "third_party/kvikdos"]
 	path = third_party/kvikdos
 	url = https://github.com/ddanila/kvikdos.git
-	branch = improvements
+	branch = custom

@@ -72,8 +72,7 @@ in [issue #44](https://github.com/ddanila/vc/issues/44). Its source lives in
 in `build/4.99.10/` with the bundled JWasm and check the 64 KiB segment limits.
 
 - `make test-kvikdos-4.99.10` runs the emulator tests including the editor.
-  Initialize the kvikdos submodule first. The build patches a temporary copy
-  of the emulator to clear carry after a successful DOS Get Current Directory call.
+  Initialize the kvikdos submodule first.
 - `make package-4.99.10` creates `build/vc49910.zip` including the help file,
   settings, menus, documentation and license.
 - `make test-lfn-4.99.10` tests the program and the package with long file
