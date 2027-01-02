@@ -1192,13 +1192,19 @@
 {3}!{12}File name, without extension{5}filename
 {3}!:{11}The current drive letter{9}A:
 {3}!\{11}The current path{17}\PATH
+{3}!~.!{9}Short name of the file{11}FILENA~1.EXT
 {3}!!{11}Insert the `!' character{9}!
-{3}!@{11}Create list of selected files{4}C:\VC\vc.lst
+{3}!@{11}Create list of selected files{4}C:\VCLIST.000
+{3}!~@{10}The same, with short names
+{3}%.%{10}File name in the other panel{5}other.ext
+{3}%%{11}Insert the `%' character{9}%
 
- The ^uTEMP^u environment variable sets the  path  where the file
- ^uvc.lst^u  will be created. If the  ^uTEMP^u  variable was not set,
- the  file  ^uvc.lst^u  is  created  in  the  directory where the
- Commander was started.
+ ^u%^u  works like  ^u!^u, but for the other panel. In files from 4.05
+ write ^u%%^u where you need the ^u%^u character itself.
+
+ The list is a file like ^uVCLIST.000^u in the directory that the
+ ^uTEMP^u environment variable names. Without  ^uTEMP^u  it is in the
+ directory where the Commander was started.
 
  Menu  titles start with a hot key (optional) followed by the
  title you want to see in the pop-up menu. The  DOS  commands
@@ -1412,7 +1418,13 @@
 {3}!{12}File name, without extension{5}filename
 {3}!:{11}The current drive letter{9}A:
 {3}!\{11}The current path{17}\PATH
+{3}!~.!{9}Short name of the file{11}FILENA~1.EXT
 {3}!!{11}Insert the `!' character{9}!
+{3}%.%{10}File name in the other panel{5}other.ext
+{3}%%{11}Insert the `%' character{9}%
+
+ ^u%^u  works like  ^u!^u, but for the other panel. In files from 4.05
+ write ^u%%^u where you need the ^u%^u character itself.
 
 {3}^bNotes:^b
 {5}•  You can use ":" to match any file without extension.
@@ -1463,7 +1475,13 @@
 {3}!{12}File name, without extension{5}filename
 {3}!:{11}The current drive letter{9}A:
 {3}!\{11}The current path{17}\PATH
+{3}!~.!{9}Short name of the file{11}FILENA~1.EXT
 {3}!!{11}Insert the `!' character{9}!
+{3}%.%{10}File name in the other panel{5}other.ext
+{3}%%{11}Insert the `%' character{9}%
+
+ ^u%^u  works like  ^u!^u, but for the other panel. In files from 4.05
+ write ^u%%^u where you need the ^u%^u character itself.
 
 {3}^bNotes:^b
 {5}•  You can use ":" to match any file without extension.
@@ -1529,7 +1547,13 @@
 {3}!{12}File name, without extension{5}filename
 {3}!:{11}The current drive letter{9}A:
 {3}!\{11}The current path{17}\PATH
+{3}!~.!{9}Short name of the file{11}FILENA~1.EXT
 {3}!!{11}Insert the `!' character{9}!
+{3}%.%{10}File name in the other panel{5}other.ext
+{3}%%{11}Insert the `%' character{9}%
+
+ ^u%^u  works like  ^u!^u, but for the other panel. In files from 4.05
+ write ^u%%^u where you need the ^u%^u character itself.
 
 {3}^bNotes:^b
 {5}•  You can use ":" to match any file without extension.
