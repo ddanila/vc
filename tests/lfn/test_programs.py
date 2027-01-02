@@ -29,9 +29,22 @@ def run_plain_batch(case):
     assert case.read('MADE.TXT').strip() == b'done'
 
 
+def insert_program(case):
+    """Ctrl-Enter at the start of the line gives a name that DOS can run."""
+    case.run(('type', '{DOWN}{CTRL-ENTER}'), PAUSE, ('type', '{ENTER}'), ('wait', '1500'))
+    assert case.read('MADE.TXT').strip() == b'done'
+
+
+def insert_argument(case):
+    """Ctrl-Enter after a command gives the long name."""
+    case.run(('type', 'echo {DOWN}{CTRL-ENTER}'), ('expect', '>echo "My long batch.bat"'), ('type', '{ESC}'), PAUSE)
+
+
 TESTS = [
     (plain_dos, {'README.TXT': b'1', 'A.B': b'2'}, []),
     (long_names_in_zip, {}, []),
     (run_batch, {'My long batch.bat': BATCH}, []),
+    (insert_program, {'My long batch.bat': BATCH}, []),
+    (insert_argument, {'My long batch.bat': BATCH}, []),
     (run_plain_batch, {'SHORT.BAT': BATCH}, []),
 ]
