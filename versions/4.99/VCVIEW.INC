@@ -217,6 +217,8 @@ ViewLoad	ENDP
 ;		DI SI - offset
 ;---------------------------------------------------------------
 ViewFile	PROC	FAR
+		MOV	AL,ES:HlpPage
+		PUSH	AX
 		MOV	AX,100h
 		XCHG	AL,ES:Clock
 		XCHG	AH,ES:KeyBar
@@ -372,6 +374,8 @@ ENDIF
 V02_01:		POP	AX
 		MOV	ES:Clock,AL
 		MOV	ES:KeyBar,AH
+		POP	AX
+		MOV	ES:HlpPage,AL
 		RET
 ViewFile	ENDP
 
