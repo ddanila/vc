@@ -119,7 +119,7 @@ jobs:
           echo "skip=$skip" >> "$GITHUB_OUTPUT"
 
       - name: Build kvikdos test binaries
-        if: matrix.version == '4.05' && steps.skipcheck.outputs.skip != 'true'
+        if: steps.skipcheck.outputs.skip != 'true'
         run: make build-tests
 
       - name: kvikdos suite (4.05)

@@ -140,7 +140,7 @@ static const unsigned char *const info_rows[23] = {
   (const unsigned char *)"\xba  The Volkov Commander, Version 4.05  \xba",
   (const unsigned char *)"\xc7\xc4\xc4\xc4\xc4\xc4\xc4\xc4\xc4\xc4\xc4\xc4\xc4\xc4\xc4\xc4\xc4\xc4\xc4\xc4\xc4\xc4\xc4\xc4\xc4\xc4\xc4\xc4\xc4\xc4\xc4\xc4\xc4\xc4\xc4\xc4\xc4\xc4\xc4\xb6",
   (const unsigned char *)"\xba         655,360 Bytes Memory         \xba",
-  (const unsigned char *)"\xba          638,528 Bytes Free          \xba",
+  (const unsigned char *)"\xba          638,544 Bytes Free          \xba",
   (const unsigned char *)"\xba   Volume in drive C: has no label    \xba",
   (const unsigned char *)"\xba 268,431,360 total bytes on drive C:  \xba",
   (const unsigned char *)"\xba  268,431,360 bytes free on drive C:  \xba",
