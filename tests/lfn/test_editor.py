@@ -205,6 +205,47 @@ def cancel_from_archive(case):
     assert not list(case.vc.glob('VC.0*')), 'a temporary directory is left'
 
 
+@test()
+def view_info_in_archive(case):
+    """DIRINFO in an archive that is too large to edit: the viewer finds the extracted file."""
+    archive(case, 'DIRINFO', b'0123456789abcde\n' * 50000)
+    case.run(('type', '{END}'), PAUSE, ('type', '{ENTER}'), ('expect', 'dirinfo'), ('type', '{CTRL-L}'), ('expect', '0123456789abcde'),
+             ('type', '{TAB}{F4}'), ('expect', 'is too large for Edit.'), ('type', '{ENTER}'), ('expect', 'View: '),
+             ('expect', '800,000'), ('type', '{ESC}'), ('wait', '1500'), ('type', '{TAB}'))
+
+
+@test({})
+def cancel_new_info(case):
+    """F4 in the Info panel without DIRINFO, and Cancel: the title of the editor goes."""
+    out = case.run(('type', '{CTRL-L}'), ('expect', 'information file is absent'), ('type', '{TAB}{F4}'), ('expect', 'New-file'),
+                   ('screen', 'box'), ('type', '{RIGHT}{ENTER}'), ('wait', '1000'), ('screen', 'after'), ('type', '{TAB}'))
+    assert 'Edit: ' in out.split('SCREEN after')[0] and 'Edit: ' not in out.split('SCREEN after')[1]
+
+
+@test()
+def save_and_leave_archive(case):
+    """After the question for a name, VC leaves the editor."""
+    archive(case)
+    case.run(*ENTER_ARCHIVE, ('type', '{F4}'), ('expect', 'Edit: readme.txt'), ('type', 'x{ESC}'), ('expect', "You've made changes"),
+             ('type', '{ENTER}'), ('expect', 'Save this file as'), ('type', 'c:\\work\\new.txt{ENTER}'), ('expect', '10Quit'))
+    assert case.read('new.txt') == b'x' + TEXT
+
+
+@test()
+def save_as_empty_name(case):
+    """Nothing is saved, and the file keeps its name."""
+    edit(case, 'x{SHIFT-F2}', ('expect', 'Save this file as'), 'a{BACKSPACE}{ENTER}', PAUSE, *SAVE)
+    assert case.read(NAME) == b'x' + TEXT
+
+
+@test()
+def save_as_console(case):
+    """The text does not go to the screen, and is not taken for saved."""
+    edit(case, 'x{SHIFT-F2}', ('expect', 'Save this file as'), 'con{ENTER}', ('expect', 'There was an error writing the file'), '{ENTER}',
+         PAUSE, '{ESC}', ('expect', "You've made changes"), '{RIGHT}{ENTER}')
+    assert case.read(NAME) == TEXT
+
+
 BIG = b''.join(b'This is line %06d of a big file\r\n' % i for i in range(6000))
 
 
