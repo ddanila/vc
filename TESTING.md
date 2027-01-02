@@ -2,11 +2,11 @@
 
 The `build` branch ships two test layers per VC version:
 
-* **kvikdos** — drives `build/<version>/VC.COM` (+ `VC.OVL` on 4.99.09)
+* **kvikdos** — drives `build/<version>/VC.COM` (+ `VC.OVL` on 4.99.10)
   through a soft 8086 + DOS-syscall emulator. Each test group is a
   small C binary that reads/writes the emulated screen and key buffer.
 * **QEMU smoke** — boots real DOS in QEMU with the same artifacts on
-  a FAT16 floppy and checks a few panel screens.
+  a boot floppy and checks a few panel screens.
 
 Both run from the same top-level `Makefile`.
 
@@ -29,21 +29,21 @@ Both run from the same top-level `Makefile`.
 ```sh
 make build-tests
 make test-kvikdos-4.05
-make test-kvikdos-4.99.09
+make test-kvikdos-4.99.10
 make test-qemu-4.05
-make test-qemu-4.99.09
+make test-qemu-4.99.10
 make test                   # all of the above
 ```
 
 ## Per-version status
 
 * **VC 4.05** — kvikdos suite ✅, QEMU smoke ✅.
-* **VC 4.99.09** — kvikdos base groups ✅, QEMU smoke ✅. Editor
+* **VC 4.99.10** — kvikdos base groups ✅, QEMU smoke ✅. Editor
   groups (`test_editor`, `test_deep_editors`, `test_gaps_editors`)
   are excluded — 4.99 has no built-in editor; F4 invokes whatever
   `VC.EXT` configures.
 
-## 4.99.09 quirks the harness branches on
+## 4.99.10 quirks the harness branches on
 
 These are the recurring places `test_is_vc_499()` (or its Makefile
 equivalent) triggers a different code path. Useful context when

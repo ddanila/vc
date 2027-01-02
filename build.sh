@@ -187,7 +187,7 @@ TASMX /z/m9/kh10000 VCSETUP;
 TLINK /t/x VCSETUP;
 DEL *.OBJ'
 
-recipe_4_99_09='TASMX /z/m9/kh10000 /dOFFICIAL=1 vc.asm
+recipe_4_99='TASMX /z/m9/kh10000 /dOFFICIAL=1 vc.asm
 TLINK /t vc, VC.COM
 TASMX /z/m9/kh10000 /dOFFICIAL=1 vcovl.asm
 TLINK vcovl, VC.OVL
@@ -208,18 +208,16 @@ jwasm_binary() {
     esac
 }
 
-# Additional native JWasm build of 4.99.09's VC.COM — runs on the host, no
-# DOS/QEMU. TASM stays the canonical toolchain: the JWasm output differs
-# from it in 9 known instruction encodings (third_party/jwasm/README.md).
-# VC.OVL is not JWasm-buildable yet, so only VC.COM is produced.
-build_jwasm_4_99_09() {
+# Retain a separate JWasm VC.COM for comparison with TASM.
+# The standalone Make target also assembles the overlay.
+build_jwasm_4_99() {
     local src="$1" out="$2"
     local jwasm
     if ! jwasm="$(jwasm_binary)"; then
         echo "    jwasm: no vendored binary for $(uname -s)/$(uname -m), skipping" >&2
         return 0
     fi
-    echo "==> building 4.99.09 VC.COM with jwasm"
+    echo "==> building 4.99.10 VC.COM with jwasm"
     mkdir -p "$out/jwasm"
     (cd "$src" && "$jwasm" -q -Zg -Zne -DOFFICIAL -bin -Fo "$out/jwasm/VC.COM" VC.ASM)
 }
@@ -227,6 +225,7 @@ build_jwasm_4_99_09() {
 build_version() {
     local version="$1"
     local src="$ROOT/versions/$version"
+    if [[ "$version" == 4.99.10 ]]; then src="$ROOT/versions/4.99"; fi
     local out="$ROOT/build/$version"
     local stage="$out/stage"
 
@@ -235,7 +234,7 @@ build_version() {
     local recipe
     case "$version" in
         4.05)    recipe="$recipe_4_05" ;;
-        4.99.09) recipe="$recipe_4_99_09" ;;
+        4.99.10) recipe="$recipe_4_99" ;;
         *) echo "no build recipe for version '$version'" >&2; return 1 ;;
     esac
 
@@ -360,14 +359,14 @@ EOF
     fi
     echo "==> $version: $copied artifact(s) in $out"
 
-    if [[ "$version" == "4.99.09" ]]; then
-        build_jwasm_4_99_09 "$src" "$out"
+    if [[ "$version" == "4.99.10" ]]; then
+        build_jwasm_4_99 "$src" "$out"
     fi
 }
 
 versions=("$@")
 if [[ ${#versions[@]} -eq 0 ]]; then
-    versions=(4.05 4.99.09)
+    versions=(4.05 4.99.10)
 fi
 
 for v in "${versions[@]}"; do

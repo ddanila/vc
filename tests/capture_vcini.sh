@@ -1,18 +1,18 @@
 #!/bin/bash
 # Boot VC under real DOS in QEMU, drive it to save VC.INI via
 # Shift-F9, then mcopy the resulting VC.INI back to the host. We use
-# this captured VC.INI as a "good" setup fixture for VC 4.99.09 under
+# this captured VC.INI as a "good" setup fixture for VC 4.99.10 under
 # kvikdos — without it, VC paints the "Can't read disk" Error dialog
 # at startup, presumably because some uninitialized state goes via
 # the panel-redraw path that ends in PathEr=1.
 #
 # Usage: bash tests/capture_vcini.sh <version> [<output_path>]
-#   version:     4.05 | 4.99.09
+#   version:     4.05 | 4.99.10
 #   output_path: defaults to tests/fixtures/VC.<VERSION>.INI
 set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-VERSION="${1:-4.99.09}"
+VERSION="${1:-4.99.10}"
 OUT_FILE="${2:-$REPO_ROOT/tests/fixtures/VC.$VERSION.INI}"
 
 VC_BINARY="$REPO_ROOT/build/$VERSION/VC.COM"
