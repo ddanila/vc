@@ -195,11 +195,12 @@ T00_02:		PUSH	ES
 		CALL	AddPathSep
 		MOV	SI,OFFSET SourceFile
 		CALL	CutPath
-		PUSH	SI
+		PUSH	DI
 		CALL	strcpy
 		POP	SI
 		MOV	DI,OFFSET SourceFile	; Save as proposes its name
-		CALL	strcpy
+		MOV	CX,LenStrFull+2
+		CALL	SaveHistory
 		POP	DX
 T00_03:		CALL	ChgDisk
 		JC	T00_05
