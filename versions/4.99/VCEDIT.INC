@@ -155,12 +155,14 @@ NewFi_D		DB	10, 0
 ;		   AL - menu (T00_01)
 ;		BH,BL - begin of the window (T00_02)
 ;		DH,DL - its size (T00_02)
+;		EdArc - 2 for DIRINFO from an archive (T00_02)
 ;---------------------------------------------------------------
 T00_00:		MOV	AL,Fls_M
 T00_01:		MOV	BX,100h
 		MOV	DL,ES:Columns
 		MOV	DH,ES:Lines
 		SUB	DH,2
+		MOV	ES:EdArc,0
 T00_02:		PUSH	ES
 		POP	DS
 		MOV	DS:EdBase,BX
@@ -176,7 +178,6 @@ T00_02:		PUSH	ES
 		XOR	AX,AX
 		MOV	DS:EdLen.Lo,AX
 		MOV	DS:EdLen.Hi,AX
-		MOV	DS:EdArc,AL
 		MOV	AX,DS:WorkBuffer
 		MOV	DS:EdSeg,AX
 		MOV	BX,ES
@@ -184,22 +185,26 @@ T00_02:		PUSH	ES
 		SUB	BX,AX
 		MOV	DS:EdSpace,BX
 		MOV	DX,OFFSET SourceFile
+		MOV	AX,DS:DirInfoNumb
 		CMP	DS:ArcPathName,0
-		JE	T00_03
+		JE	T00_15
 		MOV	DS:EdArc,1		; Extracted from an archive
+		MOV	AX,DS:TempDirNumb
+T00_15:		CMP	DS:EdArc,0
+		JE	T00_03
 		MOV	DI,OFFSET TmpBuf
 		MOV	SI,OFFSET VcTempArc_S
-		MOV	AX,DS:TempDirNumb
 		PUSH	DI
 		CALL	MakePathName
 		CALL	AddPathSep
 		MOV	SI,OFFSET SourceFile
 		CALL	CutPath
-		PUSH	SI
+		PUSH	DI
 		CALL	strcpy
 		POP	SI
 		MOV	DI,OFFSET SourceFile	; Save as proposes its name
-		CALL	strcpy
+		MOV	CX,LenStrFull+2
+		CALL	SaveHistory
 		POP	DX
 T00_03:		CALL	ChgDisk
 		JC	T00_05
@@ -219,6 +224,7 @@ T00_03:		CALL	ChgDisk
 T00_04:		CALL	Dialog
 T00_05:		CALL	ResWin
 		CALL	Window
+		CALL	EdDelTemp
 		JMP	Func04
 T00_06:		MOV	BX,AX			; Size of the file
 		XOR	CX,CX
@@ -294,6 +300,7 @@ T00_11:		PUSH	ES
 		CALL	Intr21
 T00_12:		CALL	ResWin
 		CALL	Window
+		CALL	EdDelTemp		; The text is in memory
 		MOV	AL,DS:Clock
 		MOV	AH,DS:KeyBar
 		MOV	DS:EdKeyBar,AX
@@ -2665,3 +2672,14 @@ T80_13:		PUSHF
 		CALL	Window
 		POPF
 		RETN
+
+;---------------------------------------------------------------
+;	Delete the file that was extracted for the editor
+;---------------------------------------------------------------
+EdDelTemp:	CMP	DS:EdArc,1
+		JNE	EdDel1
+		MOV	AX,0FFFFh
+		XCHG	AX,DS:TempDirNumb
+		MOV	SI,OFFSET SourceFile
+		CALL	DelTempArcFile
+EdDel1:		RETN
