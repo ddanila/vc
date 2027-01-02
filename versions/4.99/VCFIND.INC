@@ -454,6 +454,8 @@ F67_32:		MOV	SI,DI
 		CMP	CX,3+1
 		JBE	F67_33
 		ADD	DI,CX
+		CMP	BYTE PTR DS:[DI-2],'\'	; Not every driver keeps it
+		JNE	F67_33
 		MOV	BYTE PTR DS:[DI-2],0
 F67_33:		MOV	DS:FncAddr,OFFSET FindProc
 		MOV	CL,DS:IncDirs
