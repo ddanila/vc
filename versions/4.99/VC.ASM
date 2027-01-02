@@ -2237,6 +2237,10 @@ Init58:		LODSB
 		POP	CX
 		MOV	DI,OFFSET TmpData.WCB2sav
 		REP	MOVSB
+		MOV	DI,OFFSET TmpData.WCB1sav.WinShortPath
+		CALL	ChkSavedPath
+		MOV	DI,OFFSET TmpData.WCB2sav.WinShortPath
+		CALL	ChkSavedPath
 		JMP	Init65
 
 ;------------------------ Default init -------------------------
@@ -3552,6 +3556,31 @@ ReadFile	PROC	NEAR
 		POPF
   @@Exit:	RET
 ReadFile	ENDP
+
+;---------------------------------------------------------------
+;	Check path from the setup file. When its drive does not exist,
+;	take the root of the current drive. The disk is not read: it may
+;	be absent, and VC does not handle critical errors yet
+;		DS:DI - path
+;---------------------------------------------------------------
+ChkSavedPath	PROC	NEAR	USES	AX BX DX DI
+		MOV	BL,DS:[DI]
+		SUB	BL,'A'-1
+		MOV	AX,4409h
+		INT	21h
+		JNC	@@Exit
+		CMP	AX,WORD PTR 0Fh			; no such drive
+		JNE	@@Exit
+		MOV	AH,19h
+		INT	21h
+		ADD	AL,'A'
+		STOSB
+		MOV	AX,'\:'
+		STOSW
+		MOV	AL,0
+		STOSB
+  @@Exit:	RET
+ChkSavedPath	ENDP
 
 ;---------------------------------------------------------------
 ;	Read extension file
